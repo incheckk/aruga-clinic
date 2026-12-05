@@ -1,0 +1,4732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f3efe7">
+    <meta name="description" content="Aruga Clinic front desk: check in patients, move visits through consultation, and collect payments in one calm patient-flow board.">
+    <title>Aruga Clinic — Patient Flow</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23143b33'/%3E%3Cpath d='M16 25V12M16 16.5C10.2 16.5 7 13.3 7 7.5c5.8 0 9 3.2 9 9ZM16 13c0-4.4 2.6-7 7-7 0 4.4-2.6 7-7 7Z' fill='none' stroke='%23f0e8da' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+:root {
+    --bg: #f3efe7;
+    --bg-soft: #f8f5ee;
+    --surface: #fdfbf6;
+    --surface-strong: #fffdf9;
+    --ink: #18261f;
+    --ink-2: #3e4e46;
+    --muted: #5d6a64;
+    --line: #ded8ca;
+    --line-strong: #c9c1b1;
+    --pine: #143b33;
+    --pine-2: #1c4b41;
+    --pine-soft: #e4ede6;
+    --sage: #dbe7dd;
+    --sand: #f0e8da;
+    --amber: #a87429;
+    --amber-soft: #f5ead5;
+    --coral: #ae5143;
+    --coral-soft: #f6e4df;
+    --green: #3d6b53;
+    --green-soft: #e5efe7;
+    --danger: #963a30;
+    --danger-soft: #f7e5e1;
+    --shadow-soft: 0 12px 32px rgba(24, 38, 31, 0.06);
+    --shadow-lift: 0 18px 46px rgba(24, 38, 31, 0.11);
+    --shadow-drawer: -28px 0 76px rgba(20, 40, 32, 0.18);
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 20px;
+    --r-xl: 26px;
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-sans: "Manrope", "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "Cascadia Mono", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    scrollbar-gutter: stable;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    background:
+        radial-gradient(1100px 640px at 88% -12%, rgba(219, 231, 221, 0.7), transparent 62%),
+        radial-gradient(900px 620px at -8% 42%, rgba(240, 232, 218, 0.62), transparent 58%),
+        var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+body:has(dialog[open]) {
+    overflow: hidden;
+}
+
+::selection {
+    background: var(--pine);
+    color: var(--surface-strong);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button,
+select {
+    cursor: pointer;
+}
+
+button {
+    color: inherit;
+}
+
+a {
+    color: inherit;
+}
+
+svg {
+    display: block;
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+    margin: 0;
+}
+
+ol,
+ul {
+    padding: 0;
+    list-style: none;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+:focus-visible {
+    outline: 2px solid var(--pine);
+    outline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border: 2px solid transparent;
+    border-radius: 99px;
+    background-clip: padding-box;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 200;
+    padding: 10px 14px;
+    border-radius: var(--r-sm);
+    background: var(--pine);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transform: translateY(-160%);
+    transition: transform 180ms ease;
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+}
+
+/* Top bar */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-bottom: 1px solid var(--line);
+    background: rgba(243, 239, 231, 0.97);
+}
+
+.topbar-inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    width: min(100%, 1440px);
+    min-height: 76px;
+    margin: 0 auto;
+    padding: 12px clamp(18px, 3.2vw, 48px);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    flex: 0 0 auto;
+    text-decoration: none;
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--pine);
+    color: var(--sand);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.brand-mark svg {
+    width: 27px;
+    height: 27px;
+}
+
+.brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.brand-name {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.025em;
+}
+
+.brand-kicker {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    text-transform: uppercase;
+}
+
+.topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+}
+
+.topbar-rule {
+    width: 1px;
+    height: 18px;
+    background: var(--line);
+}
+
+.shift-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgba(61, 107, 83, 0.12);
+    flex: 0 0 auto;
+}
+
+.shift-name {
+    color: var(--ink-2);
+    font-weight: 700;
+}
+
+.shift-since {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn .icon {
+    width: 15px;
+    height: 15px;
+}
+
+.btn-primary {
+    background: var(--pine);
+    color: var(--surface-strong);
+    box-shadow: 0 8px 18px rgba(20, 59, 51, 0.16);
+}
+
+.btn-primary:hover {
+    background: var(--pine-2);
+    box-shadow: 0 10px 24px rgba(20, 59, 51, 0.2);
+}
+
+.btn-soft {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--pine);
+}
+
+.btn-soft:hover {
+    border-color: var(--pine);
+    background: var(--pine-soft);
+}
+
+.btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+}
+
+.btn-ghost:hover {
+    background: var(--bg-soft);
+    color: var(--ink-2);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: #fff;
+}
+
+.btn-danger:hover {
+    background: #7b2e26;
+}
+
+.icon-btn {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.icon-btn:hover {
+    border-color: var(--line);
+    background: var(--surface-strong);
+    color: var(--ink);
+}
+
+.icon-btn .icon {
+    width: 17px;
+    height: 17px;
+}
+
+/* Page and masthead */
+.page {
+    width: min(100%, 1440px);
+    margin: 0 auto;
+    padding: 32px clamp(18px, 3.2vw, 48px) 34px;
+}
+
+.flow-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 26px;
+}
+
+.flow-heading {
+    min-width: 0;
+}
+
+.flow-heading h1 {
+    max-width: 9ch;
+    font-family: var(--font-display);
+    font-size: clamp(46px, 5.4vw, 72px);
+    font-weight: 500;
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+}
+
+.title-dot {
+    color: var(--coral);
+}
+
+.flow-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.sub-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--line-strong);
+}
+
+.serif-note {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 500;
+    font-style: italic;
+    color: var(--ink-2);
+}
+
+.next-up {
+    width: min(372px, 100%);
+    flex: 0 0 auto;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+}
+
+.next-ticket {
+    display: grid;
+    gap: 11px;
+}
+
+.next-top,
+.next-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.next-label {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.next-queue {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+}
+
+.next-name {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.next-meta {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.next-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-small {
+    min-height: 32px;
+    padding: 7px 10px;
+    font-size: 11px;
+}
+
+.next-empty {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 78px;
+    color: var(--muted);
+}
+
+.next-empty-mark {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.next-empty strong {
+    display: block;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.next-empty span {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+}
+
+/* Summary ledger */
+.ledger {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 30px;
+    border-block: 1px solid var(--line);
+}
+
+.ledger-item {
+    --accent: var(--pine);
+    min-width: 0;
+    padding: 17px 22px 16px;
+}
+
+.ledger-item + .ledger-item {
+    border-left: 1px solid var(--line);
+}
+
+.ledger-item--waiting {
+    --accent: var(--amber);
+}
+
+.ledger-item--consult {
+    --accent: #547e6a;
+}
+
+.ledger-item--outstanding {
+    --accent: var(--coral);
+}
+
+.ledger-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ledger-label::before {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    content: "";
+}
+
+.ledger-value {
+    display: block;
+    margin-top: 9px;
+    color: var(--ink);
+    font-size: clamp(24px, 2.5vw, 31px);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+}
+
+.ledger-note {
+    display: block;
+    margin-top: 7px;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Workspace */
+.workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 314px;
+    align-items: start;
+    gap: 28px;
+}
+
+.board-section {
+    min-width: 0;
+}
+
+.board-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 15px;
+}
+
+.board-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+}
+
+.board-heading h2 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+}
+
+.board-count {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.toolbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+}
+
+.search-field {
+    position: relative;
+    display: block;
+}
+
+.search-field input {
+    width: 234px;
+    height: 36px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 11px;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 15px;
+    height: 15px;
+    color: var(--muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.search-field input::placeholder {
+    color: #68756e;
+    opacity: 1;
+}
+
+.search-field input:focus {
+    outline: none;
+    border-color: var(--pine);
+    background: var(--surface-strong);
+    box-shadow: 0 0 0 3px rgba(20, 59, 51, 0.1);
+}
+
+.select-field {
+    position: relative;
+    display: block;
+}
+
+.select-field::after {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid var(--muted);
+    border-bottom: 1.5px solid var(--muted);
+    transform: translateY(-70%) rotate(45deg);
+    content: "";
+    pointer-events: none;
+}
+
+.select-field select {
+    height: 36px;
+    max-width: 165px;
+    padding: 0 29px 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    appearance: none;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.select-field select:focus {
+    outline: none;
+    border-color: var(--pine);
+    box-shadow: 0 0 0 3px rgba(20, 59, 51, 0.1);
+}
+
+.clear-filters {
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+}
+
+.clear-filters:hover {
+    color: var(--ink);
+    background: var(--surface);
+}
+
+/* Flow board */
+.board-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px;
+}
+
+.flow-column {
+    min-width: 0;
+    min-height: 418px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+}
+
+.flow-column--waiting {
+    background: #f8f2e7;
+}
+
+.flow-column--consult {
+    background: #f1f5f0;
+}
+
+.flow-column--completed {
+    background: #f5f2eb;
+}
+
+.column-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 11px;
+    padding: 2px 3px 11px;
+    border-bottom: 1px solid rgba(201, 193, 177, 0.72);
+}
+
+.column-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.column-title h3 {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+}
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+}
+
+.status-dot--waiting {
+    background: var(--amber);
+}
+
+.status-dot--consult {
+    background: var(--green);
+}
+
+.status-dot--completed {
+    background: #89938d;
+}
+
+.column-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 24px;
+    height: 21px;
+    padding: 0 7px;
+    border: 1px solid rgba(201, 193, 177, 0.8);
+    border-radius: 99px;
+    background: rgba(253, 251, 246, 0.52);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.column-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    max-height: 650px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.patient-card {
+    position: relative;
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface-strong);
+    box-shadow: 0 1px 0 rgba(24, 38, 31, 0.02);
+    cursor: pointer;
+    transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms var(--ease), background 300ms ease;
+}
+
+.patient-card:hover {
+    border-color: var(--line-strong);
+    background: #fffefa;
+    box-shadow: var(--shadow-soft);
+    transform: translateY(-2px);
+}
+
+.patient-card:active {
+    transform: translateY(0);
+}
+
+.patient-card.is-new {
+    animation: newCard 1500ms var(--ease) both;
+}
+
+.patient-card.is-entering {
+    animation: cardEnter 520ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 42ms);
+}
+
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+        filter: blur(3px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+    }
+}
+
+@keyframes newCard {
+    0%,
+    100% {
+        background: var(--surface-strong);
+    }
+    28% {
+        background: var(--sand);
+    }
+}
+
+.card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.queue-ref {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+}
+
+.triage-pill,
+.payment-pill,
+.type-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    width: max-content;
+    padding: 3px 7px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.035em;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.triage-pill::before {
+    width: 4px;
+    height: 4px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: currentColor;
+    content: "";
+}
+
+.triage-pill--routine {
+    background: var(--green-soft);
+    color: #37614b;
+}
+
+.triage-pill--monitored {
+    background: var(--amber-soft);
+    color: #7b551d;
+}
+
+.triage-pill--critical {
+    background: var(--coral-soft);
+    color: #8e3d32;
+}
+
+.payment-pill--unpaid {
+    background: var(--amber-soft);
+    color: #7b551d;
+}
+
+.payment-pill--paid {
+    background: var(--green-soft);
+    color: #37614b;
+}
+
+.patient-name {
+    margin-top: 10px;
+    overflow: hidden;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.patient-meta {
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.patient-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+}
+
+.patient-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg-soft);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.patient-complaint {
+    display: -webkit-box;
+    margin-top: 8px;
+    overflow: hidden;
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 1.5;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.card-billing {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--line);
+}
+
+.billing-kicker {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.025em;
+}
+
+.billing-amount {
+    display: block;
+    margin-top: 1px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.card-time {
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex: 0 0 auto;
+}
+
+.card-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 26px;
+    padding: 5px 7px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.card-action:hover {
+    border-color: var(--pine);
+    background: var(--pine-soft);
+    color: var(--pine);
+}
+
+.card-action--primary {
+    border-color: var(--pine);
+    background: var(--pine);
+    color: var(--surface-strong);
+}
+
+.card-action--primary:hover {
+    background: var(--pine-2);
+    color: #fff;
+}
+
+.card-action .icon {
+    width: 11px;
+    height: 11px;
+}
+
+.card-detail {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+}
+
+.card-detail .icon {
+    width: 13px;
+    height: 13px;
+}
+
+.paid-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.paid-note .icon {
+    width: 11px;
+    height: 11px;
+}
+
+.column-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 116px;
+    padding: 16px 10px;
+    border: 1px dashed rgba(201, 193, 177, 0.9);
+    border-radius: var(--r-md);
+    color: var(--muted);
+    text-align: center;
+}
+
+.column-empty .icon {
+    width: 17px;
+    height: 17px;
+    opacity: 0.7;
+}
+
+.column-empty strong {
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.column-empty span {
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+/* Board empty state */
+.board-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 418px;
+    padding: 40px 24px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-lg);
+    background: rgba(253, 251, 246, 0.46);
+    text-align: center;
+    animation: emptyIn 360ms var(--ease) both;
+}
+
+@keyframes emptyIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.empty-mark {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    margin-bottom: 15px;
+    border-radius: 50%;
+    background: var(--sage);
+    color: var(--pine);
+}
+
+.empty-mark svg {
+    width: 27px;
+    height: 27px;
+}
+
+.board-empty h3 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.board-empty p {
+    max-width: 36ch;
+    margin-top: 7px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.board-empty .btn {
+    margin-top: 18px;
+}
+
+/* Rail */
+.rail {
+    position: sticky;
+    top: 96px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    min-width: 0;
+}
+
+.rail-panel {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: 0 1px 0 rgba(24, 38, 31, 0.02);
+}
+
+.rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 13px;
+}
+
+.rail-head h2 {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.live-label,
+.rail-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.live-label .live-dot {
+    width: 5px;
+    height: 5px;
+    box-shadow: 0 0 0 2.5px rgba(61, 107, 83, 0.1);
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 330px;
+    overflow-y: auto;
+}
+
+.activity-item {
+    display: flex;
+    gap: 9px;
+    padding-bottom: 12px;
+    animation: activityIn 360ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+.activity-item:last-child {
+    padding-bottom: 0;
+}
+
+@keyframes activityIn {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.activity-icon {
+    display: grid;
+    place-items: center;
+    width: 23px;
+    height: 23px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: var(--pine-soft);
+    color: var(--pine);
+}
+
+.activity-icon .icon {
+    width: 11px;
+    height: 11px;
+}
+
+.activity-copy {
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.activity-copy p {
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.activity-time {
+    margin-top: 2px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+}
+
+.activity-empty {
+    padding: 20px 0;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.load-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.load-row {
+    display: grid;
+    gap: 5px;
+}
+
+.load-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.load-count {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+
+.load-track {
+    height: 4px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--sand);
+}
+
+.load-fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--pine);
+    transition: width 420ms var(--ease);
+}
+
+.load-note {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.rail-hint {
+    padding: 0 3px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+/* Footer */
+.page-footer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 36px;
+    padding-top: 15px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.035em;
+}
+
+.footer-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--line-strong);
+}
+
+.footer-spacer {
+    flex: 1;
+}
+
+/* Drawers */
+.drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(484px, 100vw);
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-left: 1px solid var(--line);
+    border-radius: 22px 0 0 22px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-drawer);
+}
+
+.drawer[open] {
+    animation: drawerIn 360ms var(--ease) both;
+}
+
+.drawer::backdrop,
+.confirm-dialog::backdrop {
+    background: rgba(18, 36, 29, 0.32);
+}
+
+.drawer[open]::backdrop {
+    animation: backdropIn 240ms ease both;
+}
+
+@keyframes drawerIn {
+    from {
+        opacity: 0.7;
+        transform: translateX(34px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes backdropIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.drawer-shell,
+.drawer-form {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+}
+
+.drawer-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    flex: 0 0 auto;
+    padding: 23px 24px 18px;
+    border-bottom: 1px solid var(--line);
+}
+
+.drawer-head h2 {
+    font-family: var(--font-display);
+    font-size: 27px;
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+}
+
+.drawer-overline {
+    margin-bottom: 5px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.drawer-body,
+.drawer-scroll {
+    flex: 1;
+    min-height: 0;
+    padding: 22px 24px 30px;
+    overflow-y: auto;
+}
+
+.drawer-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    flex: 0 0 auto;
+    padding: 15px 24px calc(15px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+}
+
+.drawer-form .drawer-foot .btn-primary {
+    flex: 1;
+}
+
+/* Form */
+.form-group-label {
+    margin-bottom: 13px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+}
+
+.form-group-label--spaced {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+}
+
+.field {
+    margin-bottom: 15px;
+}
+
+.field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 11px;
+}
+
+.field > label,
+.field legend {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.075em;
+    text-transform: uppercase;
+}
+
+.req {
+    color: var(--coral);
+    font-weight: 700;
+}
+
+.field input,
+.field select,
+.field textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 10px 11px;
+    border: 1px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--surface-strong);
+    color: var(--ink);
+    font-size: 12px;
+    transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.field textarea {
+    min-height: 76px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+    color: #68756e;
+    opacity: 1;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+    outline: none;
+    border-color: var(--pine);
+    background: #fffefa;
+    box-shadow: 0 0 0 3px rgba(20, 59, 51, 0.1);
+}
+
+.field select {
+    appearance: none;
+    padding-right: 31px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 16px) 17px, calc(100% - 12px) 17px;
+    background-repeat: no-repeat;
+    background-size: 4px 4px, 4px 4px;
+    font-weight: 600;
+}
+
+.field input.is-invalid,
+.field textarea.is-invalid {
+    border-color: var(--danger);
+    background: #fffafa;
+}
+
+.field input.is-invalid:focus,
+.field textarea.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(150, 58, 48, 0.1);
+}
+
+.field-help {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.45;
+}
+
+.field-error {
+    display: none;
+    margin-top: 4px;
+    color: var(--danger);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.field-error.is-visible {
+    display: block;
+}
+
+.input-group {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.input-group input {
+    padding-right: 42px;
+}
+
+.input-group--suffix input {
+    padding-left: 11px;
+}
+
+.input-group--prefix input {
+    padding-left: 28px;
+    padding-right: 11px;
+}
+
+.input-affix {
+    position: absolute;
+    top: 50%;
+    right: 11px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.input-group--prefix .input-affix {
+    right: auto;
+    left: 11px;
+    font-size: 11px;
+}
+
+.input-group--prefix input {
+    padding-left: 27px;
+}
+
+.type-field {
+    min-width: 0;
+    margin: 0 0 15px;
+    padding: 0;
+    border: 0;
+}
+
+.type-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.type-option {
+    position: relative;
+    min-width: 0;
+}
+
+.type-option input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.type-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 50px;
+    padding: 9px 9px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--surface-strong);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.3;
+    transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+.type-option small {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.type-option input:checked + span {
+    border-color: var(--pine);
+    background: var(--pine-soft);
+    color: var(--pine);
+    box-shadow: inset 0 0 0 1px var(--pine);
+}
+
+.type-option input:checked + span small {
+    color: var(--pine-2);
+}
+
+.type-option input:focus-visible + span {
+    outline: 2px solid var(--pine);
+    outline-offset: 2px;
+}
+
+.type-option:hover span {
+    border-color: var(--pine-2);
+}
+
+.estimate-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 2px;
+    padding: 13px 14px;
+    border: 1px solid #e1d4be;
+    border-radius: 10px;
+    background: var(--sand);
+}
+
+.estimate-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.estimate-label {
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.estimate-note {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.estimate-amount {
+    flex: 0 0 auto;
+    color: var(--pine);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Detail drawer */
+.detail-drawer {
+    width: min(508px, 100vw);
+}
+
+.detail-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 17px;
+}
+
+.detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.detail-meta .mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.03em;
+}
+
+.detail-section {
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+}
+
+.detail-section:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.detail-section h3 {
+    margin-bottom: 12px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px 18px;
+}
+
+.detail-grid dt {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+}
+
+.detail-grid dd {
+    margin-top: 3px;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.detail-grid dd.mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.detail-complaint {
+    color: var(--ink-2);
+    font-size: 12.5px;
+    line-height: 1.65;
+}
+
+.billing-sheet {
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg-soft);
+}
+
+.billing-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 3px 0;
+    color: var(--ink-2);
+    font-size: 12px;
+}
+
+.billing-row strong {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.billing-row--total {
+    margin-top: 8px;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.billing-row--total strong {
+    font-size: 14px;
+}
+
+.payment-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 11px;
+    padding: 4px 8px;
+    border-radius: 99px;
+    background: var(--amber-soft);
+    color: #7b551d;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.payment-state .icon {
+    width: 11px;
+    height: 11px;
+}
+
+.payment-state--paid {
+    background: var(--green-soft);
+    color: #37614b;
+}
+
+.timeline {
+    display: flex;
+    flex-direction: column;
+}
+
+.timeline-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    gap: 9px;
+    min-height: 34px;
+    padding-bottom: 10px;
+}
+
+.timeline-step:last-child {
+    min-height: 0;
+    padding-bottom: 0;
+}
+
+.timeline-step::before {
+    position: absolute;
+    top: 13px;
+    bottom: 0;
+    left: 5px;
+    border-left: 1px dashed var(--line-strong);
+    content: "";
+}
+
+.timeline-step:last-child::before {
+    display: none;
+}
+
+.timeline-dot {
+    width: 11px;
+    height: 11px;
+    margin-top: 2px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+}
+
+.timeline-step.is-done .timeline-dot {
+    border-color: var(--pine);
+    background: var(--pine);
+    box-shadow: inset 0 0 0 2px var(--surface);
+}
+
+.timeline-step.is-current .timeline-dot {
+    border-color: var(--amber);
+    background: var(--amber);
+    box-shadow: inset 0 0 0 2px var(--surface);
+}
+
+.timeline-label {
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.timeline-step.is-pending .timeline-label {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.timeline-time {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: right;
+}
+
+.record-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin-top: 15px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.record-key code {
+    color: var(--ink-2);
+    font-family: inherit;
+    overflow-wrap: anywhere;
+}
+
+.detail-foot {
+    justify-content: space-between;
+}
+
+.detail-foot-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-delete-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 34px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--danger);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.btn-delete-text:hover {
+    background: var(--danger-soft);
+}
+
+.btn-delete-text .icon {
+    width: 14px;
+    height: 14px;
+}
+
+.settled-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--green);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.settled-note .icon {
+    width: 13px;
+    height: 13px;
+}
+
+/* Confirmation dialog */
+.confirm-dialog {
+    width: min(408px, calc(100vw - 32px));
+    max-width: 100%;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-lift);
+}
+
+.confirm-dialog[open] {
+    animation: confirmIn 240ms var(--ease) both;
+}
+
+.confirm-dialog::backdrop {
+    animation: backdropIn 200ms ease both;
+}
+
+@keyframes confirmIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.confirm-body {
+    padding: 24px;
+}
+
+.confirm-symbol {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.confirm-symbol .icon {
+    width: 18px;
+    height: 18px;
+}
+
+.confirm-body h2 {
+    font-family: var(--font-display);
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+.confirm-body p {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 22px;
+}
+
+/* Toasts */
+.toast-region {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: max-content;
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 10px 11px 10px 12px;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+    background: var(--ink);
+    color: #f7f4ec;
+    box-shadow: var(--shadow-lift);
+    font-size: 12px;
+    line-height: 1.45;
+    pointer-events: auto;
+    animation: toastIn 300ms var(--ease) both;
+}
+
+.toast.is-leaving {
+    animation: toastOut 180ms ease both;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateY(7px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes toastOut {
+    to {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+.toast-icon {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    background: rgba(219, 231, 221, 0.14);
+    color: #d9ebdd;
+}
+
+.toast--warning .toast-icon {
+    background: rgba(245, 234, 213, 0.14);
+    color: #f3d9a7;
+}
+
+.toast-icon .icon {
+    width: 11px;
+    height: 11px;
+}
+
+.toast-message {
+    min-width: 0;
+}
+
+.toast-close {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-left: 2px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.58);
+    flex: 0 0 auto;
+}
+
+.toast-close:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.toast-close .icon {
+    width: 12px;
+    height: 12px;
+}
+
+/* Card body button + status refinements */
+.card-open {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    appearance: none;
+}
+
+.card-open:focus-visible {
+    outline: 2px solid var(--pine);
+    outline-offset: 3px;
+    border-radius: 8px;
+}
+
+.patient-card {
+    cursor: default;
+}
+
+.patient-name,
+.patient-meta {
+    display: block;
+}
+
+.type-pill {
+    background: var(--pine-soft);
+    color: var(--pine);
+}
+
+.payment-pill--pending {
+    background: rgba(24, 38, 31, 0.045);
+    color: var(--muted);
+}
+
+.activity-icon--success {
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+.activity-icon--warning {
+    background: var(--amber-soft);
+    color: #7b551d;
+}
+
+.activity-icon--danger {
+    background: var(--coral-soft);
+    color: var(--coral);
+}
+
+.load-fill.is-busy {
+    background: var(--amber);
+}
+
+/* Responsive */
+@media (max-width: 1180px) {
+    .workspace {
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 20px;
+    }
+
+    .search-field input {
+        width: 204px;
+    }
+
+    .select-field select {
+        max-width: 145px;
+    }
+}
+
+@media (max-width: 1060px) {
+    .workspace {
+        grid-template-columns: 1fr;
+    }
+
+    .rail {
+        position: static;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: 13px;
+    }
+
+    .rail-hint {
+        grid-column: 1 / -1;
+        padding: 0;
+    }
+
+    .board-columns {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 900px) {
+    .flow-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .next-up {
+        width: 100%;
+    }
+
+    .next-ticket {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
+        gap: 7px 20px;
+    }
+
+    .next-top {
+        grid-column: 1 / -1;
+    }
+
+    .next-name {
+        grid-column: 1;
+    }
+
+    .next-meta {
+        grid-column: 1;
+    }
+
+    .next-actions {
+        grid-column: 2;
+        grid-row: 2 / span 2;
+    }
+
+    .flow-heading h1 {
+        max-width: none;
+    }
+}
+
+@media (max-width: 760px) {
+    .page {
+        padding-top: 24px;
+    }
+
+    .topbar-meta {
+        gap: 10px;
+    }
+
+    .topbar-date,
+    .topbar-rule {
+        display: none;
+    }
+
+    .ledger {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ledger-item:nth-child(3) {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+
+    .ledger-item:nth-child(4) {
+        border-top: 1px solid var(--line);
+    }
+
+    .board-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .toolbar-controls {
+        width: 100%;
+    }
+
+    .search-field {
+        flex: 1 1 100%;
+    }
+
+    .search-field input {
+        width: 100%;
+    }
+
+    .select-field {
+        flex: 1 1 0;
+    }
+
+    .select-field select {
+        width: 100%;
+        max-width: none;
+    }
+
+    .board-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .flow-column {
+        min-height: 0;
+    }
+
+    .column-list {
+        max-height: none;
+        overflow: visible;
+    }
+
+    .flow-column--completed {
+        order: 3;
+    }
+
+    .rail {
+        grid-template-columns: 1fr;
+    }
+
+    .rail-hint {
+        grid-column: auto;
+    }
+
+    .field-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .drawer {
+        width: 100%;
+        border-left: 0;
+        border-radius: 0;
+    }
+
+    .drawer-head,
+    .drawer-body,
+    .drawer-scroll,
+    .drawer-foot {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+
+    .page-footer {
+        flex-wrap: wrap;
+    }
+
+    .footer-spacer {
+        display: none;
+    }
+
+    .toast-region {
+        right: 16px;
+        bottom: 16px;
+        left: 16px;
+        align-items: stretch;
+    }
+
+    .toast {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+@media (max-width: 540px) {
+    .topbar-inner {
+        gap: 12px;
+        min-height: 66px;
+        padding: 10px 16px;
+    }
+
+    .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+    }
+
+    .brand-name {
+        font-size: 21px;
+    }
+
+    .brand-kicker {
+        display: none;
+    }
+
+    .shift-name {
+        display: none;
+    }
+
+    .shift-since {
+        font-size: 11px;
+    }
+
+    .topbar .btn-primary {
+        min-height: 34px;
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .topbar .btn-primary .icon {
+        width: 13px;
+        height: 13px;
+    }
+
+    .page {
+        padding: 24px 16px 28px;
+    }
+
+    .flow-heading h1 {
+        font-size: 48px;
+    }
+
+    .flow-sub {
+        gap: 6px;
+        font-size: 12px;
+    }
+
+    .serif-note {
+        font-size: 12px;
+    }
+
+    .next-ticket {
+        grid-template-columns: 1fr;
+    }
+
+    .next-actions {
+        grid-column: auto;
+        grid-row: auto;
+        margin-top: 4px;
+    }
+
+    .next-actions .btn {
+        flex: 1;
+    }
+
+    .ledger-item {
+        padding: 14px 14px 13px;
+    }
+
+    .ledger-note {
+        font-size: 11px;
+    }
+
+    .board-heading {
+        flex-wrap: wrap;
+    }
+
+    .flow-column {
+        padding: 10px;
+    }
+
+    .patient-card {
+        padding: 12px;
+    }
+
+    .card-action {
+        min-height: 32px;
+        padding: 7px 9px;
+        font-size: 11px;
+    }
+
+    .card-detail {
+        width: 32px;
+        height: 32px;
+    }
+
+    .type-options {
+        grid-template-columns: 1fr;
+    }
+
+    .type-option span {
+        min-height: 0;
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .estimate-box {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .estimate-amount {
+        font-size: 24px;
+    }
+
+    .confirm-body {
+        padding: 20px;
+    }
+
+    .confirm-actions {
+        flex-direction: column-reverse;
+    }
+
+    .confirm-actions .btn {
+        width: 100%;
+    }
+
+    .detail-foot {
+        align-items: center;
+        flex-direction: row;
+        gap: 6px;
+    }
+
+    .detail-foot-main {
+        flex: 1;
+        width: auto;
+    }
+
+    .detail-foot-main .btn {
+        width: 100%;
+    }
+
+    .btn-delete-text {
+        justify-content: center;
+    }
+
+    .timeline-step {
+        grid-template-columns: 14px minmax(0, 1fr);
+    }
+
+    .timeline-time {
+        grid-column: 2;
+        text-align: left;
+    }
+}
+
+@media (max-width: 360px) {
+    .topbar-meta {
+        display: none;
+    }
+
+    .topbar .btn-primary {
+        margin-left: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <div class="app">
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a class="brand" href="#main" aria-label="Aruga Clinic home">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none">
+                            <path d="M16 25V12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                            <path d="M16 16.5C10.2 16.5 7 13.3 7 7.5c5.8 0 9 3.2 9 9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                            <path d="M16 13c0-4.4 2.6-7 7-7 0 4.4-2.6 7-7 7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="brand-copy">
+                        <span class="brand-name">Aruga</span>
+                        <span class="brand-kicker">Clinic operations</span>
+                    </span>
+                </a>
+
+                <div class="topbar-meta">
+                    <span class="topbar-date" id="topbarDate"></span>
+                    <span class="topbar-rule" aria-hidden="true"></span>
+                    <span class="shift-status" id="shiftStatus">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        <span class="shift-name">Front desk</span>
+                        <span class="shift-since" id="shiftSince"></span>
+                    </span>
+                </div>
+
+                <button class="btn btn-primary" id="openIntakeBtn" type="button" aria-keyshortcuts="N">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                    New patient
+                </button>
+            </div>
+        </header>
+
+        <main class="page" id="main">
+            <section class="flow-header" aria-labelledby="pageTitle">
+                <div class="flow-heading">
+                    <h1 id="pageTitle">Patient flow<span class="title-dot">.</span></h1>
+                    <p class="flow-sub">
+                        <span>Aruga Clinic</span>
+                        <span class="sub-dot" aria-hidden="true"></span>
+                        <span id="flowDate"></span>
+                        <span class="sub-dot" aria-hidden="true"></span>
+                        <span class="serif-note">Care, in order.</span>
+                    </p>
+                </div>
+
+                <div class="next-up" id="nextUp" aria-label="Next patient in queue"></div>
+            </section>
+
+            <section class="ledger" aria-label="Today's summary">
+                <div class="ledger-item ledger-item--checked">
+                    <span class="ledger-label">Checked in</span>
+                    <strong class="ledger-value" id="statCheckedIn" data-value="0">0</strong>
+                    <span class="ledger-note" id="statCheckedInNote">0 completed</span>
+                </div>
+                <div class="ledger-item ledger-item--waiting">
+                    <span class="ledger-label">Waiting</span>
+                    <strong class="ledger-value" id="statWaiting" data-value="0">0</strong>
+                    <span class="ledger-note" id="statWaitingNote">Queue is clear</span>
+                </div>
+                <div class="ledger-item ledger-item--consult">
+                    <span class="ledger-label">In consult</span>
+                    <strong class="ledger-value" id="statInConsult" data-value="0">0</strong>
+                    <span class="ledger-note" id="statInConsultNote">No active visits</span>
+                </div>
+                <div class="ledger-item ledger-item--outstanding">
+                    <span class="ledger-label">Outstanding</span>
+                    <strong class="ledger-value" id="statOutstanding" data-value="0">₱0</strong>
+                    <span class="ledger-note" id="statOutstandingNote">All settled</span>
+                </div>
+            </section>
+
+            <div class="workspace">
+                <section class="board-section" aria-labelledby="boardTitle">
+                    <div class="board-toolbar">
+                        <div class="board-heading">
+                            <h2 id="boardTitle">Today’s board</h2>
+                            <span class="board-count" id="boardResultCount">0 patients</span>
+                        </div>
+
+                        <div class="toolbar-controls">
+                            <label class="search-field">
+                                <span class="sr-only">Search patients</span>
+                                <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.7"/>
+                                    <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                                </svg>
+                                <input id="searchInput" type="search" placeholder="Search name or queue no." autocomplete="off" aria-keyshortcuts="/">
+                            </label>
+
+                            <label class="select-field">
+                                <span class="sr-only">Filter by department</span>
+                                <select id="deptFilter"></select>
+                            </label>
+
+                            <label class="select-field">
+                                <span class="sr-only">Filter by patient type</span>
+                                <select id="typeFilter"></select>
+                            </label>
+
+                            <button class="clear-filters" id="clearFilters" type="button" hidden>Clear filters</button>
+                        </div>
+                    </div>
+
+                    <div class="board-columns" id="boardColumns">
+                        <section class="flow-column flow-column--waiting" data-column="waiting" aria-labelledby="waitingTitle">
+                            <header class="column-head">
+                                <div class="column-title">
+                                    <span class="status-dot status-dot--waiting" aria-hidden="true"></span>
+                                    <h3 id="waitingTitle">Waiting</h3>
+                                </div>
+                                <span class="column-count" id="waitingCount">0</span>
+                            </header>
+                            <div class="column-list" id="waitingList"></div>
+                        </section>
+
+                        <section class="flow-column flow-column--consult" data-column="in-consult" aria-labelledby="consultTitle">
+                            <header class="column-head">
+                                <div class="column-title">
+                                    <span class="status-dot status-dot--consult" aria-hidden="true"></span>
+                                    <h3 id="consultTitle">In consultation</h3>
+                                </div>
+                                <span class="column-count" id="inConsultCount">0</span>
+                            </header>
+                            <div class="column-list" id="inConsultList"></div>
+                        </section>
+
+                        <section class="flow-column flow-column--completed" data-column="completed" aria-labelledby="completedTitle">
+                            <header class="column-head">
+                                <div class="column-title">
+                                    <span class="status-dot status-dot--completed" aria-hidden="true"></span>
+                                    <h3 id="completedTitle">Completed</h3>
+                                </div>
+                                <span class="column-count" id="completedCount">0</span>
+                            </header>
+                            <div class="column-list" id="completedList"></div>
+                        </section>
+                    </div>
+
+                    <div class="board-empty" id="boardEmpty" hidden>
+                        <span class="empty-mark" aria-hidden="true">
+                            <svg viewBox="0 0 32 32" fill="none">
+                                <path d="M16 26V11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                                <path d="M16 17c-6.5 0-10-3.5-10-10 6.5 0 10 3.5 10 10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                                <path d="M16 13c0-5 3-8 8-8 0 5-3 8-8 8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <h3 id="emptyTitle">The board is clear.</h3>
+                        <p id="emptyCopy">Check in your first patient to start the day.</p>
+                        <button class="btn btn-soft" id="emptyAction" type="button" data-mode="new">Check in a patient</button>
+                    </div>
+                </section>
+
+                <aside class="rail" aria-label="Clinic insights">
+                    <section class="rail-panel" aria-labelledby="activityTitle">
+                        <div class="rail-head">
+                            <h2 id="activityTitle">Activity</h2>
+                            <span class="live-label"><span class="live-dot" aria-hidden="true"></span>Live</span>
+                        </div>
+                        <ol class="activity-list" id="activityList" aria-label="Recent clinic activity"></ol>
+                    </section>
+
+                    <section class="rail-panel" aria-labelledby="loadTitle">
+                        <div class="rail-head">
+                            <h2 id="loadTitle">Department load</h2>
+                            <span class="rail-label" id="loadSummary">Active</span>
+                        </div>
+                        <div class="load-list" id="departmentLoad"></div>
+                    </section>
+
+                    <p class="rail-hint">Select any patient card to open their record, move their visit forward, or collect payment.</p>
+                </aside>
+            </div>
+
+            <footer class="page-footer">
+                <span>Aruga Clinic</span>
+                <span class="footer-dot" aria-hidden="true"></span>
+                <span>Care, in order.</span>
+                <span class="footer-spacer"></span>
+                <span>Front desk console</span>
+            </footer>
+        </main>
+    </div>
+
+    <dialog class="drawer intake-drawer" id="intakeDialog" aria-labelledby="intakeTitle">
+        <form class="drawer-form" id="intakeForm" novalidate>
+            <header class="drawer-head">
+                <div>
+                    <p class="drawer-overline">New check-in</p>
+                    <h2 id="intakeTitle">Register a patient</h2>
+                </div>
+                <button class="icon-btn" type="button" data-close-intake aria-label="Close new patient form">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </header>
+
+            <div class="drawer-body" id="intakeScroll">
+                <div class="form-group-label">Patient details</div>
+
+                <div class="field">
+                    <label for="patientName">Full name <span class="req" aria-hidden="true">*</span></label>
+                    <input id="patientName" name="patientName" type="text" placeholder="e.g. Maria Santos" autocomplete="off" maxlength="80" aria-describedby="err-patientName" autofocus>
+                    <p class="field-error" id="err-patientName" data-error-for="patientName"></p>
+                </div>
+
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="patientAge">Age <span class="req" aria-hidden="true">*</span></label>
+                        <div class="input-group input-group--suffix">
+                            <input id="patientAge" name="patientAge" type="number" min="0" max="120" step="1" inputmode="numeric" placeholder="34" aria-describedby="err-patientAge">
+                            <span class="input-affix" aria-hidden="true">yrs</span>
+                        </div>
+                        <p class="field-error" id="err-patientAge" data-error-for="patientAge"></p>
+                    </div>
+
+                    <div class="field">
+                        <label for="patientDepartment">Department <span class="req" aria-hidden="true">*</span></label>
+                        <select id="patientDepartment" name="patientDepartment"></select>
+                    </div>
+                </div>
+
+                <fieldset class="field type-field">
+                    <legend>Patient type <span class="req" aria-hidden="true">*</span></legend>
+                    <div class="type-options">
+                        <label class="type-option">
+                            <input type="radio" name="patientType" value="outpatient" checked>
+                            <span>Outpatient<small>Routine visit</small></span>
+                        </label>
+                        <label class="type-option">
+                            <input type="radio" name="patientType" value="inpatient">
+                            <span>Inpatient<small>Bed required</small></span>
+                        </label>
+                        <label class="type-option">
+                            <input type="radio" name="patientType" value="emergency">
+                            <span>Emergency<small>Priority care</small></span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div class="field-grid">
+                    <div class="field">
+                        <label for="patientRoom">Room / bay <span class="req" id="roomRequiredMark" aria-hidden="true" hidden>*</span></label>
+                        <input id="patientRoom" name="patientRoom" type="text" placeholder="e.g. A-12" autocomplete="off" maxlength="20" aria-describedby="roomHint err-patientRoom">
+                        <p class="field-help" id="roomHint">Optional for outpatients.</p>
+                        <p class="field-error" id="err-patientRoom" data-error-for="patientRoom"></p>
+                    </div>
+
+                    <div class="field">
+                        <label for="patientBilling">Billing class <span class="req" aria-hidden="true">*</span></label>
+                        <select id="patientBilling" name="patientBilling"></select>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="patientComplaint">Chief complaint <span class="req" aria-hidden="true">*</span></label>
+                    <textarea id="patientComplaint" name="patientComplaint" rows="3" maxlength="180" placeholder="e.g. Persistent migraine for three days" aria-describedby="err-patientComplaint"></textarea>
+                    <p class="field-error" id="err-patientComplaint" data-error-for="patientComplaint"></p>
+                </div>
+
+                <div class="form-group-label form-group-label--spaced">Visit &amp; billing</div>
+
+                <div class="field">
+                    <label for="patientFee">Consultation fee <span class="req" aria-hidden="true">*</span></label>
+                    <div class="input-group input-group--prefix">
+                        <span class="input-affix" aria-hidden="true">₱</span>
+                        <input id="patientFee" name="patientFee" type="number" min="0" step="1" inputmode="numeric" placeholder="500" aria-describedby="feeHint err-patientFee">
+                    </div>
+                    <p class="field-help" id="feeHint">Suggested for General Medicine. You can edit this.</p>
+                    <p class="field-error" id="err-patientFee" data-error-for="patientFee"></p>
+                </div>
+
+                <div class="estimate-box" aria-live="polite">
+                    <div class="estimate-copy">
+                        <span class="estimate-label">Estimated patient responsibility</span>
+                        <span class="estimate-note" id="estimateNote">Self-pay · full amount</span>
+                    </div>
+                    <strong class="estimate-amount" id="estimateAmount">₱500</strong>
+                </div>
+            </div>
+
+            <footer class="drawer-foot">
+                <button class="btn btn-ghost" type="button" data-close-intake>Cancel</button>
+                <button class="btn btn-primary" type="submit">
+                    Add to queue
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
+            </footer>
+        </form>
+    </dialog>
+
+    <dialog class="drawer detail-drawer" id="detailDialog" aria-labelledby="detailName">
+        <div class="drawer-shell">
+            <header class="drawer-head">
+                <div>
+                    <p class="drawer-overline" id="detailOverline">Patient record</p>
+                    <h2 id="detailName">Patient</h2>
+                </div>
+                <button class="icon-btn" type="button" data-close-detail aria-label="Close patient details">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </header>
+            <div class="drawer-scroll" id="detailScroll">
+                <div id="detailContent"></div>
+            </div>
+            <footer class="drawer-foot detail-foot" id="detailFooter"></footer>
+        </div>
+    </dialog>
+
+    <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+        <div class="confirm-body">
+            <span class="confirm-symbol" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 4 3.5 19h17L12 4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+                    <path d="M12 9v4M12 16.5h.01" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+            </span>
+            <h2 id="confirmTitle">Remove patient?</h2>
+            <p id="confirmMessage"></p>
+            <div class="confirm-actions">
+                <button class="btn btn-ghost" id="confirmCancel" type="button">Keep patient</button>
+                <button class="btn btn-danger" id="confirmProceed" type="button">Remove</button>
+            </div>
+        </div>
+    </dialog>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+    <script>
+// TOPIC 12 — IIFE: the entire demo is scoped so helpers never leak globally.
+(() => {
+    "use strict";
+
+    /* ============================================================
+       ARUGA CLINIC — FRONT DESK PATIENT FLOW
+       Single-file JavaScript demo. No framework. No build step.
+
+       TOPIC INDEX
+       01. Objects, Arrays & Array Methods . patient records and derived collections
+       02. Functions & Return Values ........ formatting, validation, calculations
+       03. Computed Property Names .......... department load and patient record key
+       04. Factory with Configuration ....... createPatient()
+       05. Factory with Object Mapping ...... patient types and triage rules
+       06. Factory with Strategy ............ billing calculations
+       07. Factory with Dictionary .......... department fee guide
+       08. State Manager Singleton .......... one source of truth for the board
+       09. Logger Singleton ................. live activity feed
+       10. Session Singleton ................ front desk shift
+       11. Anonymous Functions & Callbacks .. event listeners and array methods
+       12. IIFE ............................. one-time seed and boot
+       ============================================================ */
+
+    // TOPIC 01 — Objects & Arrays: cached DOM references keep the UI code readable.
+    const els = {
+        topbarDate: document.getElementById("topbarDate"),
+        flowDate: document.getElementById("flowDate"),
+        shiftStatus: document.getElementById("shiftStatus"),
+        shiftSince: document.getElementById("shiftSince"),
+        nextUp: document.getElementById("nextUp"),
+        statCheckedIn: document.getElementById("statCheckedIn"),
+        statCheckedInNote: document.getElementById("statCheckedInNote"),
+        statWaiting: document.getElementById("statWaiting"),
+        statWaitingNote: document.getElementById("statWaitingNote"),
+        statInConsult: document.getElementById("statInConsult"),
+        statInConsultNote: document.getElementById("statInConsultNote"),
+        statOutstanding: document.getElementById("statOutstanding"),
+        statOutstandingNote: document.getElementById("statOutstandingNote"),
+        boardResultCount: document.getElementById("boardResultCount"),
+        searchInput: document.getElementById("searchInput"),
+        deptFilter: document.getElementById("deptFilter"),
+        typeFilter: document.getElementById("typeFilter"),
+        clearFilters: document.getElementById("clearFilters"),
+        boardColumns: document.getElementById("boardColumns"),
+        boardEmpty: document.getElementById("boardEmpty"),
+        emptyTitle: document.getElementById("emptyTitle"),
+        emptyCopy: document.getElementById("emptyCopy"),
+        emptyAction: document.getElementById("emptyAction"),
+        waitingCount: document.getElementById("waitingCount"),
+        inConsultCount: document.getElementById("inConsultCount"),
+        completedCount: document.getElementById("completedCount"),
+        waitingList: document.getElementById("waitingList"),
+        inConsultList: document.getElementById("inConsultList"),
+        completedList: document.getElementById("completedList"),
+        activityList: document.getElementById("activityList"),
+        departmentLoad: document.getElementById("departmentLoad"),
+        loadSummary: document.getElementById("loadSummary"),
+        openIntakeBtn: document.getElementById("openIntakeBtn"),
+        intakeDialog: document.getElementById("intakeDialog"),
+        intakeForm: document.getElementById("intakeForm"),
+        intakeScroll: document.getElementById("intakeScroll"),
+        patientName: document.getElementById("patientName"),
+        patientAge: document.getElementById("patientAge"),
+        patientDepartment: document.getElementById("patientDepartment"),
+        patientRoom: document.getElementById("patientRoom"),
+        roomRequiredMark: document.getElementById("roomRequiredMark"),
+        roomHint: document.getElementById("roomHint"),
+        patientComplaint: document.getElementById("patientComplaint"),
+        patientFee: document.getElementById("patientFee"),
+        feeHint: document.getElementById("feeHint"),
+        patientBilling: document.getElementById("patientBilling"),
+        estimateAmount: document.getElementById("estimateAmount"),
+        estimateNote: document.getElementById("estimateNote"),
+        detailDialog: document.getElementById("detailDialog"),
+        detailOverline: document.getElementById("detailOverline"),
+        detailName: document.getElementById("detailName"),
+        detailScroll: document.getElementById("detailScroll"),
+        detailContent: document.getElementById("detailContent"),
+        detailFooter: document.getElementById("detailFooter"),
+        confirmDialog: document.getElementById("confirmDialog"),
+        confirmTitle: document.getElementById("confirmTitle"),
+        confirmMessage: document.getElementById("confirmMessage"),
+        confirmCancel: document.getElementById("confirmCancel"),
+        confirmProceed: document.getElementById("confirmProceed"),
+        toastRegion: document.getElementById("toastRegion")
+    };
+
+    const typeInputs = Array.from(document.querySelectorAll('input[name="patientType"]'));
+    const closeIntakeButtons = Array.from(document.querySelectorAll("[data-close-intake]"));
+    const closeDetailButtons = Array.from(document.querySelectorAll("[data-close-detail]"));
+
+    // TOPIC 02 — Functions & Return Values: tiny reusable SVG icon strings.
+    const ICON_PATHS = {
+        search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+        close: '<path d="M6 6l12 12M18 6 6 18"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        play: '<path d="m9 7 8 5-8 5V7Z"/>',
+        check: '<path d="m5 12 4.5 4.5L19 7"/>',
+        arrow: '<path d="M5 12h13M13 6l6 6-6 6"/>',
+        peso: '<path d="M8 20V5h5a4 4 0 0 1 0 8H8"/><path d="M6 9h7M6 13h7"/>',
+        trash: '<path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/>',
+        clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 1.5"/>',
+        activity: '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+        alert: '<path d="M12 4 3.5 19h17L12 4Z"/><path d="M12 9v4M12 16.5h.01"/>',
+        eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+        user: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6"/>',
+        leaf: '<path d="M16 26V11"/><path d="M16 17c-6.5 0-10-3.5-10-10 6.5 0 10 3.5 10 10Z"/><path d="M16 13c0-5 3-8 8-8 0 5-3 8-8 8Z"/>'
+    };
+
+    function svgIcon(name, size = 14) {
+        return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ICON_PATHS.activity}</svg>`;
+    }
+
+    // TOPIC 02 — Functions & Return Values: output-safe text for HTML templates.
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[character]));
+    }
+
+    // TOPIC 02 — Function & return value: formats a number as Philippine pesos.
+    const numberFormatter = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 0 });
+
+    function formatPeso(value) {
+        return `₱${numberFormatter.format(Math.round(Number(value) || 0))}`;
+    }
+
+    function plural(count, singular, pluralWord = `${singular}s`) {
+        return `${count} ${count === 1 ? singular : pluralWord}`;
+    }
+
+    function formatDuration(minutes) {
+        const safeMinutes = Math.max(0, Math.floor(minutes));
+        if (safeMinutes < 1) return "Just now";
+        if (safeMinutes < 60) return `${safeMinutes} min`;
+        const hours = Math.floor(safeMinutes / 60);
+        const rest = safeMinutes % 60;
+        return rest ? `${hours}h ${rest}m` : `${hours}h`;
+    }
+
+    function minutesSince(dateValue) {
+        if (!dateValue) return 0;
+        return Math.max(0, Math.floor((Date.now() - new Date(dateValue).getTime()) / 60000));
+    }
+
+    function formatTime(dateValue) {
+        if (!dateValue) return "—";
+        return new Intl.DateTimeFormat("en-PH", {
+            hour: "numeric",
+            minute: "2-digit"
+        }).format(new Date(dateValue));
+    }
+
+    const longDateFormatter = new Intl.DateTimeFormat("en-PH", {
+        weekday: "long",
+        month: "long",
+        day: "numeric"
+    });
+
+    const compactDateFormatter = new Intl.DateTimeFormat("en-PH", {
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+    });
+
+    // TOPIC 07 — Factory with Dictionary / Lookup Table:
+    // Each department supplies a sensible default fee for the intake form.
+    const DEPARTMENTS = Object.freeze({
+        "General Medicine": { defaultFee: 500, code: "GM" },
+        "Pediatrics": { defaultFee: 700, code: "PED" },
+        "Cardiology": { defaultFee: 1200, code: "CARD" },
+        "Emergency": { defaultFee: 1500, code: "ER" }
+    });
+
+    // TOPIC 05 — Factory with Object Mapping:
+    // A patient type is mapped to triage rules, priority, and room requirements.
+    const patientTypeFactories = {
+        outpatient: (base) => ({
+            ...base,
+            type: "outpatient",
+            typeLabel: "Outpatient",
+            triage: "Routine",
+            priority: 3,
+            requiresBed: false
+        }),
+        inpatient: (base) => ({
+            ...base,
+            type: "inpatient",
+            typeLabel: "Inpatient",
+            triage: "Monitored",
+            priority: 2,
+            requiresBed: true
+        }),
+        emergency: (base) => ({
+            ...base,
+            type: "emergency",
+            typeLabel: "Emergency",
+            triage: "Critical",
+            priority: 1,
+            requiresBed: true
+        })
+    };
+
+    // TOPIC 06 — Factory with Strategy:
+    // The selected billing class chooses a calculation strategy.
+    const billingStrategies = {
+        selfPay: {
+            label: "Self-pay",
+            calculate: (baseFee) => ({
+                due: baseFee,
+                covered: 0,
+                note: "Full amount"
+            })
+        },
+        senior: {
+            label: "Senior citizen",
+            calculate: (baseFee) => {
+                const due = Math.round(baseFee * 0.8);
+                return {
+                    due,
+                    covered: baseFee - due,
+                    note: "20% senior discount"
+                };
+            }
+        },
+        pwd: {
+            label: "PWD",
+            calculate: (baseFee) => {
+                const due = Math.round(baseFee * 0.8);
+                return {
+                    due,
+                    covered: baseFee - due,
+                    note: "20% PWD discount"
+                };
+            }
+        },
+        hmo: {
+            label: "HMO / Insurance",
+            calculate: (baseFee) => {
+                const due = Math.round(baseFee * 0.2);
+                return {
+                    due,
+                    covered: baseFee - due,
+                    note: "80% covered by HMO"
+                };
+            }
+        }
+    };
+
+    let patientIdSequence = 1000;
+    let queueSequence = 0;
+
+    // TOPIC 02 — Function & return value: creates the next queue reference.
+    function nextQueueNumber() {
+        queueSequence += 1;
+        return `Q-${String(queueSequence).padStart(3, "0")}`;
+    }
+
+    // TOPIC 04 — Factory with Configuration:
+    // Merges safe defaults with intake values, applies the triage and billing
+    // factories, and returns one complete patient record.
+    function createPatient(config = {}) {
+        const baseFee = Math.max(0, Math.round(Number(config.baseFee) || 0));
+        const typeKey = Object.hasOwn(patientTypeFactories, config.type) ? config.type : "outpatient";
+        const typeFactory = patientTypeFactories[typeKey];
+        const billingKey = Object.hasOwn(billingStrategies, config.billingType) ? config.billingType : "selfPay";
+        const billingStrategy = billingStrategies[billingKey];
+        const billing = {
+            key: billingKey,
+            label: billingStrategy.label,
+            ...billingStrategy.calculate(baseFee)
+        };
+
+        const id = ++patientIdSequence;
+        const status = ["waiting", "in-consult", "completed"].includes(config.status)
+            ? config.status
+            : "waiting";
+        const paymentStatus = config.paymentStatus === "paid" ? "paid" : "unpaid";
+        const createdAt = config.createdAt || new Date().toISOString();
+        const startedAt = config.startedAt || (status === "waiting" ? null : new Date().toISOString());
+        const completedAt = config.completedAt || (status === "completed" ? new Date().toISOString() : null);
+        const paidAt = paymentStatus === "paid"
+            ? (config.paidAt || completedAt || new Date().toISOString())
+            : null;
+        const department = Object.hasOwn(DEPARTMENTS, config.department) ? config.department : "General Medicine";
+
+        const typeRecord = typeFactory({
+            name: String(config.name || "").trim(),
+            age: Math.max(0, Math.min(120, Number(config.age) || 0)),
+            department,
+            room: String(config.room || "").trim(),
+            complaint: String(config.complaint || "").trim(),
+            baseFee
+        });
+
+        // TOPIC 03 — Computed Property Names:
+        // The record gets a key generated from its ID, e.g. "profile_1006".
+        const profileKey = `profile_${id}`;
+
+        // Keep the queue sequence in sync when demo data supplies existing numbers.
+        if (config.queueNo) {
+            const seededQueue = Number.parseInt(String(config.queueNo).replace(/\D/g, ""), 10);
+            if (Number.isFinite(seededQueue)) queueSequence = Math.max(queueSequence, seededQueue);
+        }
+
+        return {
+            ...typeRecord,
+            id,
+            queueNo: config.queueNo || nextQueueNumber(),
+            status,
+            paymentStatus,
+            billing,
+            createdAt,
+            startedAt,
+            completedAt,
+            paidAt,
+            profileKey,
+            [profileKey]: `ARUGA-${id}`
+        };
+    }
+
+    // TOPIC 09 — Singleton: Logger.
+    // One shared activity log receives every check-in, movement, payment, and removal.
+    const Logger = (() => {
+        let instance = null;
+
+        function build() {
+            const entries = [];
+            const listeners = new Set();
+            let sequence = 0;
+
+            function snapshot() {
+                return entries.map((entry) => ({ ...entry }));
+            }
+
+            return {
+                record(event, message, tone = "default") {
+                    const entry = {
+                        id: ++sequence,
+                        event,
+                        message,
+                        tone,
+                        at: new Date().toISOString()
+                    };
+                    entries.unshift(entry);
+                    if (entries.length > 24) entries.length = 24;
+                    listeners.forEach((listener) => listener(snapshot()));
+                    return entry;
+                },
+                seed(items = []) {
+                    items.forEach((item) => {
+                        entries.push({
+                            id: ++sequence,
+                            event: item.event || "update",
+                            message: item.message || "",
+                            tone: item.tone || "default",
+                            at: item.at || new Date().toISOString()
+                        });
+                    });
+                    entries.sort((a, b) => new Date(b.at) - new Date(a.at));
+                    if (entries.length > 24) entries.length = 24;
+                },
+                snapshot,
+                subscribe(listener) {
+                    listeners.add(listener);
+                    return () => listeners.delete(listener);
+                }
+            };
+        }
+
+        return {
+            getInstance() {
+                if (!instance) instance = build();
+                return instance;
+            }
+        };
+    })();
+
+    // TOPIC 08 — Singleton: State Manager.
+    // The whole board reads from this one state object, and every mutation
+    // notifies subscribers so the screen can re-render from a single source of truth.
+    const StateManager = (() => {
+        let instance = null;
+
+        function build() {
+            const state = {
+                patients: [],
+                filters: { query: "", department: "all", type: "all" },
+                activePatientId: null,
+                lastAddedId: null
+            };
+            const listeners = new Set();
+
+            function emit() {
+                listeners.forEach((listener) => listener(state));
+            }
+
+            function matchesFilters(patient) {
+                const { query, department, type } = state.filters;
+                const search = query.trim().toLowerCase();
+                const haystack = [
+                    patient.name,
+                    patient.queueNo,
+                    patient.room,
+                    patient.department,
+                    patient.complaint,
+                    patient.typeLabel
+                ].join(" ").toLowerCase();
+                const matchesQuery = !search || haystack.includes(search);
+                const matchesDepartment = department === "all" || patient.department === department;
+                const matchesType = type === "all" || patient.type === type;
+                return matchesQuery && matchesDepartment && matchesType;
+            }
+
+            return {
+                getState() {
+                    return state;
+                },
+                subscribe(listener) {
+                    listeners.add(listener);
+                    return () => listeners.delete(listener);
+                },
+                hydrate(patients) {
+                    state.patients = patients;
+                },
+                addPatient(patient) {
+                    state.patients.push(patient);
+                    state.lastAddedId = patient.id;
+                    emit();
+                },
+                updatePatient(id, patch) {
+                    const patient = state.patients.find((item) => item.id === id);
+                    if (!patient) return null;
+                    Object.assign(patient, patch);
+                    emit();
+                    return patient;
+                },
+                removePatient(id) {
+                    const index = state.patients.findIndex((item) => item.id === id);
+                    if (index === -1) return null;
+                    const [removed] = state.patients.splice(index, 1);
+                    if (state.activePatientId === id) state.activePatientId = null;
+                    if (state.lastAddedId === id) state.lastAddedId = null;
+                    emit();
+                    return removed;
+                },
+                acknowledgeLastAdded() {
+                    state.lastAddedId = null;
+                },
+                getPatient(id) {
+                    return state.patients.find((item) => item.id === id) || null;
+                },
+                getVisiblePatients() {
+                    // TOPIC 01 — Array Methods: filter keeps only records that
+                    // satisfy every active search and dropdown filter.
+                    return state.patients.filter(matchesFilters);
+                },
+                hasActiveFilters() {
+                    const { query, department, type } = state.filters;
+                    return query.trim() !== "" || department !== "all" || type !== "all";
+                },
+                setFilter(key, value) {
+                    if (!(key in state.filters)) return;
+                    state.filters[key] = value;
+                    emit();
+                },
+                clearFilters() {
+                    state.filters = { query: "", department: "all", type: "all" };
+                    emit();
+                },
+                setActivePatient(id) {
+                    state.activePatientId = id;
+                },
+                getStats() {
+                    // TOPIC 01 — Array Methods: filter, sort, and reduce derive
+                    // every number in the summary ledger.
+                    const waiting = state.patients.filter((patient) => patient.status === "waiting");
+                    const inConsult = state.patients.filter((patient) => patient.status === "in-consult");
+                    const completed = state.patients.filter((patient) => patient.status === "completed");
+                    const unpaidCompleted = completed.filter((patient) => patient.paymentStatus === "unpaid");
+                    const oldestWaiting = waiting
+                        .slice()
+                        .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt))[0];
+
+                    return {
+                        total: state.patients.length,
+                        waiting: waiting.length,
+                        inConsult: inConsult.length,
+                        completed: completed.length,
+                        unpaidCompleted: unpaidCompleted.length,
+                        outstanding: unpaidCompleted.reduce((sum, patient) => sum + patient.billing.due, 0),
+                        longestWait: oldestWaiting ? minutesSince(oldestWaiting.createdAt) : 0
+                    };
+                },
+                getDepartmentLoad() {
+                    // TOPIC 03 — Computed Property Names:
+                    // The load map is keyed at runtime from each department code.
+                    const active = state.patients.filter((patient) => patient.status !== "completed");
+                    const loadByCode = {};
+                    active.forEach((patient) => {
+                        const meta = DEPARTMENTS[patient.department] || DEPARTMENTS["General Medicine"];
+                        const key = `load_${meta.code.toLowerCase()}`;
+                        loadByCode[key] = (loadByCode[key] || 0) + 1;
+                    });
+
+                    const capacity = { GM: 8, PED: 6, CARD: 5, ER: 4 };
+                    return Object.keys(DEPARTMENTS).map((name) => {
+                        const meta = DEPARTMENTS[name];
+                        const key = `load_${meta.code.toLowerCase()}`;
+                        return {
+                            name,
+                            code: meta.code,
+                            count: loadByCode[key] || 0,
+                            capacity: capacity[meta.code] || 4
+                        };
+                    });
+                }
+            };
+        }
+
+        return {
+            getInstance() {
+                if (!instance) instance = build();
+                return instance;
+            }
+        };
+    })();
+
+    // TOPIC 10 — Singleton: Session.
+    // One front-desk session stamps the shift, operator, and console start time.
+    const Session = (() => {
+        let instance = null;
+
+        function build() {
+            const start = new Date();
+            const hour = start.getHours();
+            const shift = hour < 12 ? "Morning shift" : hour < 18 ? "Afternoon shift" : "Evening shift";
+
+            return {
+                startedAt: start,
+                operator: "Front desk",
+                shift,
+                startedLabel() {
+                    return formatTime(start);
+                },
+                elapsedLabel() {
+                    return formatDuration(minutesSince(start));
+                }
+            };
+        }
+
+        return {
+            getInstance() {
+                if (!instance) instance = build();
+                return instance;
+            }
+        };
+    })();
+
+    const logger = Logger.getInstance();
+    const stateManager = StateManager.getInstance();
+    const session = Session.getInstance();
+
+    // TOPIC 02 — Function & return value: converts "minutes ago" into a date stamp.
+    function minutesAgo(minutes) {
+        return new Date(Date.now() - minutes * 60000).toISOString();
+    }
+
+    // TOPIC 12 — IIFE: demo data is seeded exactly once, before the first render.
+    function seedDemoData() {
+        const seeded = [
+            {
+                name: "Liza Mendoza",
+                age: 68,
+                department: "General Medicine",
+                type: "outpatient",
+                billingType: "senior",
+                baseFee: 500,
+                complaint: "Follow-up for hypertension and occasional dizziness.",
+                status: "completed",
+                paymentStatus: "unpaid",
+                queueNo: "Q-001",
+                createdAt: minutesAgo(122),
+                startedAt: minutesAgo(94),
+                completedAt: minutesAgo(26)
+            },
+            {
+                name: "Ana Reyes",
+                age: 9,
+                department: "Pediatrics",
+                type: "outpatient",
+                billingType: "pwd",
+                baseFee: 700,
+                complaint: "Persistent cough and low-grade fever since Monday.",
+                status: "completed",
+                paymentStatus: "paid",
+                queueNo: "Q-002",
+                createdAt: minutesAgo(184),
+                startedAt: minutesAgo(126),
+                completedAt: minutesAgo(82),
+                paidAt: minutesAgo(74)
+            },
+            {
+                name: "Jose Dela Cruz",
+                age: 57,
+                department: "Cardiology",
+                type: "inpatient",
+                billingType: "hmo",
+                baseFee: 1200,
+                room: "C-204",
+                complaint: "Chest tightness after climbing stairs; monitoring requested.",
+                status: "in-consult",
+                queueNo: "Q-003",
+                createdAt: minutesAgo(76),
+                startedAt: minutesAgo(36)
+            },
+            {
+                name: "Maria Santos",
+                age: 34,
+                department: "General Medicine",
+                type: "outpatient",
+                billingType: "selfPay",
+                baseFee: 500,
+                complaint: "Migraine for three days, worse in the afternoon.",
+                status: "waiting",
+                queueNo: "Q-004",
+                createdAt: minutesAgo(19)
+            },
+            {
+                name: "Miguel Bautista",
+                age: 8,
+                department: "Emergency",
+                type: "emergency",
+                billingType: "selfPay",
+                baseFee: 1500,
+                room: "ER-2",
+                complaint: "Fever at 39.2°C and dehydration after a day at school.",
+                status: "waiting",
+                queueNo: "Q-005",
+                createdAt: minutesAgo(7)
+            }
+        ];
+
+        stateManager.hydrate(seeded.map((config) => createPatient(config)));
+
+        logger.seed([
+            { event: "check-in", message: "Miguel Bautista checked in as Q-005 · Emergency", tone: "warning", at: minutesAgo(7) },
+            { event: "check-in", message: "Maria Santos checked in as Q-004 · General Medicine", at: minutesAgo(19) },
+            { event: "complete", message: "Liza Mendoza’s visit was completed · Q-001", tone: "success", at: minutesAgo(26) },
+            { event: "consult", message: "Jose Dela Cruz started consultation · Q-003", tone: "success", at: minutesAgo(36) },
+            { event: "payment", message: "₱560 collected from Ana Reyes · Q-002", tone: "success", at: minutesAgo(74) },
+            { event: "check-in", message: "Jose Dela Cruz checked in as Q-003 · Cardiology", at: minutesAgo(76) },
+            { event: "complete", message: "Ana Reyes’s visit was completed · Q-002", tone: "success", at: minutesAgo(82) },
+            { event: "consult", message: "Liza Mendoza started consultation · Q-001", tone: "success", at: minutesAgo(94) },
+            { event: "check-in", message: "Liza Mendoza checked in as Q-001 · General Medicine", at: minutesAgo(122) },
+            { event: "check-in", message: "Ana Reyes checked in as Q-002 · Pediatrics", at: minutesAgo(184) }
+        ]);
+    }
+
+    // TOPIC 02 — Functions & Return Values: shared time and label helpers.
+    function relativeTime(dateValue) {
+        const minutes = minutesSince(dateValue);
+        if (minutes < 1) return "just now";
+        return `${formatDuration(minutes)} ago`;
+    }
+
+    function formatCount(value) {
+        return numberFormatter.format(Math.round(value));
+    }
+
+    const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const statAnimationTokens = new WeakMap();
+
+    // TOPIC 02 — Function & return value: animates a number from its previous value.
+    function setStatValue(element, value, formatter) {
+        const previous = Number(element.dataset.value || 0);
+        element.dataset.value = String(value);
+
+        if (previous === value || reducedMotionQuery.matches) {
+            element.textContent = formatter(value);
+            return;
+        }
+
+        const token = (statAnimationTokens.get(element) || 0) + 1;
+        statAnimationTokens.set(element, token);
+        const started = performance.now();
+        const duration = 460;
+
+        function frame(now) {
+            if (statAnimationTokens.get(element) !== token) return;
+            const progress = Math.min(1, (now - started) / duration);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            element.textContent = formatter(previous + (value - previous) * eased);
+            if (progress < 1) requestAnimationFrame(frame);
+            else element.textContent = formatter(value);
+        }
+
+        requestAnimationFrame(frame);
+    }
+
+    function updateClock() {
+        const now = new Date();
+        els.topbarDate.textContent = longDateFormatter.format(now);
+        els.flowDate.textContent = compactDateFormatter.format(now);
+        els.shiftSince.textContent = `since ${session.startedLabel()}`;
+        els.shiftStatus.title = `${session.shift} · opened ${session.startedLabel()}`;
+    }
+
+    // TOPIC 02 — Functions & Return Values: the ledger is derived, never stored.
+    function renderStats() {
+        const stats = stateManager.getStats();
+
+        setStatValue(els.statCheckedIn, stats.total, formatCount);
+        setStatValue(els.statWaiting, stats.waiting, formatCount);
+        setStatValue(els.statInConsult, stats.inConsult, formatCount);
+        setStatValue(els.statOutstanding, stats.outstanding, formatPeso);
+
+        els.statCheckedInNote.textContent = `${stats.completed} completed`;
+        els.statWaitingNote.textContent = stats.waiting
+            ? `Longest wait ${formatDuration(stats.longestWait)}`
+            : "Queue is clear";
+        els.statInConsultNote.textContent = stats.inConsult
+            ? plural(stats.inConsult, "active visit")
+            : "No active visits";
+        els.statOutstandingNote.textContent = stats.unpaidCompleted
+            ? `${stats.unpaidCompleted} awaiting payment`
+            : "All settled";
+    }
+
+    function sortedPatients(status, direction = "asc", dateKey = "createdAt") {
+        return stateManager
+            .getState()
+            .patients.filter((patient) => patient.status === status)
+            .sort((a, b) => {
+                if (status === "waiting" && a.priority !== b.priority) {
+                    return a.priority - b.priority;
+                }
+                const delta = new Date(a[dateKey] || 0) - new Date(b[dateKey] || 0);
+                return direction === "asc" ? delta : -delta;
+            });
+    }
+
+    // TOPIC 02 — Function & return value: renders the single next patient ticket.
+    function renderNextUp() {
+        const waiting = sortedPatients("waiting");
+        if (!waiting.length) {
+            const hasActive = stateManager.getStats().inConsult > 0;
+            els.nextUp.innerHTML = `
+                <div class="next-empty">
+                    <span class="next-empty-mark" aria-hidden="true">${svgIcon("leaf", 18)}</span>
+                    <div>
+                        <strong>${hasActive ? "Everyone is being seen." : "Queue is clear."}</strong>
+                        <span>${hasActive ? "The next check-in will wait here." : "New check-ins will appear here."}</span>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        const patient = waiting[0];
+        const wait = minutesSince(patient.createdAt);
+        const waitText = wait < 1 ? "just checked in" : `waiting ${formatDuration(wait)}`;
+        const triageClass = patient.triage.toLowerCase();
+        const roomText = patient.room ? `Room ${escapeHTML(patient.room)}` : "No room assigned";
+
+        els.nextUp.innerHTML = `
+            <div class="next-ticket">
+                <div class="next-top">
+                    <span class="next-label">Next up</span>
+                    <span class="next-queue">${escapeHTML(patient.queueNo)} · ${roomText}</span>
+                </div>
+                <div>
+                    <p class="next-name">${escapeHTML(patient.name)}</p>
+                    <p class="next-meta">${patient.age} yrs · ${escapeHTML(patient.department)} · ${waitText}</p>
+                </div>
+                <div class="next-foot">
+                    <span class="triage-pill triage-pill--${triageClass}">${escapeHTML(patient.triage)}</span>
+                    <div class="next-actions">
+                        <button class="btn btn-soft btn-small" type="button" data-action="open" data-patient-id="${patient.id}" aria-label="Open record for ${escapeHTML(patient.name)}">
+                            ${svgIcon("eye", 13)} Record
+                        </button>
+                        <button class="btn btn-primary btn-small" type="button" data-action="start" data-patient-id="${patient.id}" aria-label="Start consultation for ${escapeHTML(patient.name)}">
+                            ${svgIcon("play", 12)} Start
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    function activityIcon(event) {
+        const map = {
+            "check-in": "plus",
+            consult: "play",
+            complete: "check",
+            payment: "peso",
+            remove: "trash",
+            update: "activity"
+        };
+        return map[event] || "activity";
+    }
+
+    // TOPIC 09 — Singleton: the Logger feeds this one activity timeline.
+    function renderActivity(entries = logger.snapshot()) {
+        const signature = entries.map((entry) => entry.id).join(",");
+        if (els.activityList.dataset.signature === signature) return;
+        els.activityList.dataset.signature = signature;
+
+        if (!entries.length) {
+            els.activityList.innerHTML = '<li class="activity-empty">No activity yet today.</li>';
+            return;
+        }
+
+        els.activityList.innerHTML = entries
+            .map((entry, index) => {
+                const toneClass = entry.tone !== "default" ? ` activity-icon--${entry.tone}` : "";
+                return `
+                    <li class="activity-item" style="--i: ${index}">
+                        <span class="activity-icon${toneClass}" aria-hidden="true">${svgIcon(activityIcon(entry.event), 11)}</span>
+                        <div class="activity-copy">
+                            <p>${escapeHTML(entry.message)}</p>
+                            <time class="activity-time" datetime="${entry.at}">${relativeTime(entry.at)}</time>
+                        </div>
+                    </li>`;
+            })
+            .join("");
+    }
+
+    function refreshActivityTimes() {
+        els.activityList.querySelectorAll(".activity-time[datetime]").forEach((element) => {
+            element.textContent = relativeTime(element.getAttribute("datetime"));
+        });
+    }
+
+    // TOPIC 03 — Computed Property Names: department load bars are built from
+    // runtime keys such as load_gm and load_er.
+    function renderDepartmentLoad() {
+        const rows = stateManager.getDepartmentLoad();
+        const active = rows.reduce((sum, row) => sum + row.count, 0);
+        const inUse = rows.filter((row) => row.count > 0).length;
+
+        els.loadSummary.textContent = active ? `${active} active` : "Quiet";
+
+        els.departmentLoad.innerHTML = rows
+            .map((row) => {
+                const ratio = row.count / row.capacity;
+                const width = row.count === 0 ? 0 : Math.max(6, Math.min(100, Math.round(ratio * 100)));
+                return `
+                    <div class="load-row">
+                        <div class="load-label">
+                            <span>${escapeHTML(row.name)}</span>
+                            <span class="load-count">${row.count}/${row.capacity}</span>
+                        </div>
+                        <div class="load-track" role="img" aria-label="${escapeHTML(row.name)}: ${row.count} of ${row.capacity} active">
+                            <span class="load-fill${ratio >= 0.75 ? " is-busy" : ""}" style="width: ${width}%"></span>
+                        </div>
+                    </div>`;
+            })
+            .join("");
+
+        els.loadSummary.title = active
+            ? `${plural(active, "active visit")} across ${plural(inUse, "department")}`
+            : "No active visits";
+    }
+
+    function cardTimeText(patient) {
+        if (patient.status === "waiting") {
+            const minutes = minutesSince(patient.createdAt);
+            return minutes < 1 ? "Just checked in" : `Waiting ${formatDuration(minutes)}`;
+        }
+        if (patient.status === "in-consult") {
+            const minutes = minutesSince(patient.startedAt);
+            return minutes < 1 ? "Consult started" : `In consult ${formatDuration(minutes)}`;
+        }
+        if (patient.paymentStatus === "paid") return `Paid ${relativeTime(patient.paidAt)}`;
+        return `Done ${relativeTime(patient.completedAt)}`;
+    }
+
+    function refreshCardTimes() {
+        document.querySelectorAll(".card-time[data-patient-id]").forEach((element) => {
+            const patient = stateManager.getPatient(Number(element.dataset.patientId));
+            if (patient) element.textContent = cardTimeText(patient);
+        });
+    }
+
+    function cardActions(patient) {
+        const name = escapeHTML(patient.name);
+        const queue = escapeHTML(patient.queueNo);
+        let primary = "";
+
+        if (patient.status === "waiting") {
+            primary = `<button class="card-action card-action--primary" type="button" data-action="start" data-patient-id="${patient.id}" aria-label="Start consultation for ${name}, ${queue}">
+                ${svgIcon("play", 11)} Start
+            </button>`;
+        } else if (patient.status === "in-consult") {
+            primary = `<button class="card-action card-action--primary" type="button" data-action="complete" data-patient-id="${patient.id}" aria-label="Complete visit for ${name}, ${queue}">
+                ${svgIcon("check", 11)} Complete
+            </button>`;
+        } else if (patient.paymentStatus === "unpaid") {
+            primary = `<button class="card-action card-action--primary" type="button" data-action="collect" data-patient-id="${patient.id}" aria-label="Collect payment from ${name}, ${queue}">
+                ${svgIcon("peso", 11)} Collect
+            </button>`;
+        }
+
+        return `
+            ${primary}
+            <button class="card-action card-detail" type="button" data-action="open" data-patient-id="${patient.id}" aria-label="Open record for ${name}, ${queue}">
+                ${svgIcon("eye", 13)}
+            </button>`;
+    }
+
+    // TOPIC 04 — Factory with Configuration in use:
+    // one patient record is formatted into a consistent board card.
+    function patientCard(patient, options = {}) {
+        const classes = [
+            "patient-card",
+            options.enter ? "is-entering" : "",
+            patient.id === stateManager.getState().lastAddedId ? "is-new" : ""
+        ].filter(Boolean).join(" ");
+        const paymentState = patient.status === "completed"
+            ? (patient.paymentStatus === "paid" ? "Paid" : "Unpaid")
+            : "Pending";
+        const paymentClass = patient.status === "completed" ? patient.paymentStatus : "pending";
+        const billingKicker = patient.status === "completed" ? "Patient responsibility" : "Estimated responsibility";
+        const name = escapeHTML(patient.name);
+
+        return `
+            <article class="${classes}" data-patient-id="${patient.id}" style="--i: ${options.index || 0}">
+                <button class="card-open" type="button" data-action="open" data-patient-id="${patient.id}" aria-label="Open record for ${name}, ${escapeHTML(patient.queueNo)}">
+                    <span class="card-top">
+                        <span class="queue-ref">${escapeHTML(patient.queueNo)}</span>
+                        <span class="triage-pill triage-pill--${patient.triage.toLowerCase()}">${escapeHTML(patient.triage)}</span>
+                    </span>
+                    <span class="patient-name">${name}</span>
+                    <span class="patient-meta">${patient.age} yrs · ${escapeHTML(patient.department)}</span>
+                    <span class="patient-tags">
+                        ${patient.room ? `<span class="patient-tag">Room ${escapeHTML(patient.room)}</span>` : ""}
+                        <span class="patient-tag">${escapeHTML(patient.typeLabel)}</span>
+                        <span class="patient-tag">${escapeHTML(patient.billing.label)}</span>
+                    </span>
+                    <span class="patient-complaint">${escapeHTML(patient.complaint)}</span>
+                    <span class="card-billing">
+                        <span>
+                            <span class="billing-kicker">${billingKicker}</span>
+                            <span class="billing-amount">${formatPeso(patient.billing.due)}</span>
+                        </span>
+                        <span class="payment-pill payment-pill--${paymentClass}">${paymentState}</span>
+                    </span>
+                </button>
+                <div class="card-foot">
+                    <span class="card-time" data-patient-id="${patient.id}">${cardTimeText(patient)}</span>
+                    <div class="card-actions">${cardActions(patient)}</div>
+                </div>
+            </article>`;
+    }
+
+    function columnEmpty(status, filtered) {
+        const copy = {
+            waiting: filtered
+                ? ["No matches", "Try a broader search."]
+                : ["No one waiting", "New check-ins land here."],
+            "in-consult": filtered
+                ? ["No matches", "Try a broader search."]
+                : ["No active consults", "Start a visit from the waiting list."],
+            completed: filtered
+                ? ["No matches", "Try a broader search."]
+                : ["No completed visits", "Finished consults appear here."]
+        }[status];
+        const icon = status === "waiting" ? "clock" : status === "in-consult" ? "user" : "check";
+
+        return `
+            <div class="column-empty">
+                ${svgIcon(icon, 17)}
+                <strong>${copy[0]}</strong>
+                <span>${copy[1]}</span>
+            </div>`;
+    }
+
+    let boardHasRendered = false;
+
+    // TOPIC 08 — Singleton: every render reads the same State Manager snapshot.
+    function renderBoard() {
+        const state = stateManager.getState();
+        const visible = stateManager.getVisiblePatients();
+        const hasFilters = stateManager.hasActiveFilters();
+        const total = state.patients.length;
+        const showEmpty = total === 0 || (hasFilters && visible.length === 0);
+
+        const groups = { waiting: [], "in-consult": [], completed: [] };
+        visible.forEach((patient) => groups[patient.status].push(patient));
+
+        // TOPIC 01 — Array Methods: sort decides the queue order inside each column.
+        groups.waiting.sort((a, b) => a.priority - b.priority || new Date(a.createdAt) - new Date(b.createdAt));
+        groups["in-consult"].sort((a, b) => new Date(a.startedAt || 0) - new Date(b.startedAt || 0));
+        groups.completed.sort((a, b) => new Date(b.completedAt || 0) - new Date(a.completedAt || 0));
+
+        els.boardResultCount.textContent = hasFilters
+            ? `${visible.length} of ${plural(total, "patient")}`
+            : plural(total, "patient");
+        els.clearFilters.hidden = !hasFilters;
+        els.waitingCount.textContent = groups.waiting.length;
+        els.inConsultCount.textContent = groups["in-consult"].length;
+        els.completedCount.textContent = groups.completed.length;
+
+        const enter = !boardHasRendered;
+        const columns = [
+            ["waiting", els.waitingList, groups.waiting],
+            ["in-consult", els.inConsultList, groups["in-consult"]],
+            ["completed", els.completedList, groups.completed]
+        ];
+
+        columns.forEach(([status, element, patients]) => {
+            element.innerHTML = patients.length
+                ? patients.map((patient, index) => patientCard(patient, { enter, index })).join("")
+                : columnEmpty(status, hasFilters);
+        });
+
+        if (showEmpty) {
+            els.boardColumns.hidden = true;
+            els.boardEmpty.hidden = false;
+            if (total === 0) {
+                els.emptyTitle.textContent = "The board is clear.";
+                els.emptyCopy.textContent = "Check in your first patient to start the day.";
+                els.emptyAction.textContent = "Check in a patient";
+                els.emptyAction.dataset.mode = "new";
+            } else {
+                els.emptyTitle.textContent = "No patients match.";
+                els.emptyCopy.textContent = "Try a different name, queue number, department, or patient type.";
+                els.emptyAction.textContent = "Clear filters";
+                els.emptyAction.dataset.mode = "clear";
+            }
+        } else {
+            els.boardColumns.hidden = false;
+            els.boardEmpty.hidden = true;
+        }
+
+        boardHasRendered = true;
+        stateManager.acknowledgeLastAdded();
+    }
+
+    function detailTimeline(patient) {
+        const steps = [
+            { label: "Checked in", at: patient.createdAt, done: true },
+            { label: "Consultation started", at: patient.startedAt, done: Boolean(patient.startedAt) },
+            { label: "Visit completed", at: patient.completedAt, done: Boolean(patient.completedAt) },
+            { label: "Payment collected", at: patient.paidAt, done: Boolean(patient.paidAt) }
+        ];
+        const currentIndex = steps.findIndex((step) => !step.done);
+
+        return steps
+            .map((step, index) => {
+                const stateClass = step.done ? "is-done" : index === currentIndex ? "is-current" : "is-pending";
+                return `
+                    <div class="timeline-step ${stateClass}">
+                        <span class="timeline-dot" aria-hidden="true"></span>
+                        <span class="timeline-label">${step.label}</span>
+                        <span class="timeline-time">${step.done ? formatTime(step.at) : "Pending"}</span>
+                    </div>`;
+            })
+            .join("");
+    }
+
+    // TOPIC 03 — Computed Property Names in use:
+    // patient[patient.profileKey] reads the generated record key without hard-coding it.
+    function renderDetail(patient) {
+        els.detailOverline.textContent = `${patient.queueNo} · ${patient[patient.profileKey]}`;
+        els.detailName.textContent = patient.name;
+
+        const paymentLabel = patient.paymentStatus === "paid" ? "Paid" : "Unpaid";
+        const paymentStateClass = patient.paymentStatus === "paid" ? " payment-state--paid" : "";
+        const paymentNote = patient.paymentStatus === "paid"
+            ? `Collected ${relativeTime(patient.paidAt)}`
+            : "Balance is open at the front desk";
+        const coverageRow = patient.billing.covered > 0
+            ? `<div class="billing-row"><span>Coverage / discount</span><strong>−${formatPeso(patient.billing.covered)}</strong></div>`
+            : "";
+
+        els.detailContent.innerHTML = `
+            <div class="detail-status-row">
+                <span class="type-pill">${escapeHTML(patient.typeLabel)}</span>
+                <span class="triage-pill triage-pill--${patient.triage.toLowerCase()}">${escapeHTML(patient.triage)}</span>
+                <span class="payment-pill payment-pill--${patient.paymentStatus}">${paymentLabel}</span>
+            </div>
+
+            <p class="detail-meta">
+                <span>${patient.age} years</span>
+                <span class="sub-dot" aria-hidden="true"></span>
+                <span>${escapeHTML(patient.department)}</span>
+                <span class="sub-dot" aria-hidden="true"></span>
+                <span>${escapeHTML(patient.typeLabel)}</span>
+                ${patient.room ? `<span class="sub-dot" aria-hidden="true"></span><span>Room ${escapeHTML(patient.room)}</span>` : ""}
+            </p>
+
+            <section class="detail-section">
+                <h3>Reason for visit</h3>
+                <p class="detail-complaint">${escapeHTML(patient.complaint)}</p>
+            </section>
+
+            <section class="detail-section">
+                <h3>Visit details</h3>
+                <dl class="detail-grid">
+                    <div>
+                        <dt>Queue number</dt>
+                        <dd class="mono">${escapeHTML(patient.queueNo)}</dd>
+                    </div>
+                    <div>
+                        <dt>Record ID</dt>
+                        <dd class="mono">${escapeHTML(patient[patient.profileKey])}</dd>
+                    </div>
+                    <div>
+                        <dt>Visit type</dt>
+                        <dd>${escapeHTML(patient.typeLabel)}</dd>
+                    </div>
+                    <div>
+                        <dt>Billing class</dt>
+                        <dd>${escapeHTML(patient.billing.label)}</dd>
+                    </div>
+                    <div>
+                        <dt>Room / bay</dt>
+                        <dd>${patient.room ? escapeHTML(patient.room) : "Not assigned"}</dd>
+                    </div>
+                    <div>
+                        <dt>Registered</dt>
+                        <dd>${formatTime(patient.createdAt)}</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="detail-section">
+                <h3>Billing</h3>
+                <div class="billing-sheet">
+                    <div class="billing-row">
+                        <span>Consultation fee</span>
+                        <strong>${formatPeso(patient.baseFee)}</strong>
+                    </div>
+                    ${coverageRow}
+                    <div class="billing-row billing-row--total">
+                        <span>Total patient responsibility</span>
+                        <strong>${formatPeso(patient.billing.due)}</strong>
+                    </div>
+                </div>
+                <span class="payment-state${paymentStateClass}">
+                    ${svgIcon(patient.paymentStatus === "paid" ? "check" : "alert", 11)}
+                    ${paymentNote}
+                </span>
+            </section>
+
+            <section class="detail-section">
+                <h3>Visit timeline</h3>
+                <div class="timeline">${detailTimeline(patient)}</div>
+                <div class="record-key">
+                    <span>Computed record key</span>
+                    <code>${escapeHTML(patient.profileKey)} → ${escapeHTML(patient[patient.profileKey])}</code>
+                </div>
+            </section>`;
+
+        let primaryAction = "";
+        if (patient.status === "waiting") {
+            primaryAction = `<button class="btn btn-primary" type="button" data-action="start" data-patient-id="${patient.id}" data-detail-primary>
+                ${svgIcon("play", 13)} Start consultation
+            </button>`;
+        } else if (patient.status === "in-consult") {
+            primaryAction = `<button class="btn btn-primary" type="button" data-action="complete" data-patient-id="${patient.id}" data-detail-primary>
+                ${svgIcon("check", 13)} Complete visit
+            </button>`;
+        } else if (patient.paymentStatus === "unpaid") {
+            primaryAction = `<button class="btn btn-primary" type="button" data-action="collect" data-patient-id="${patient.id}" data-detail-primary>
+                ${svgIcon("peso", 13)} Collect payment
+            </button>`;
+        } else {
+            primaryAction = `<button class="btn btn-ghost" type="button" data-action="close-detail" data-detail-primary>
+                Close record
+            </button>`;
+        }
+
+        els.detailFooter.innerHTML = `
+            <button class="btn-delete-text" type="button" data-action="delete-request" data-patient-id="${patient.id}">
+                ${svgIcon("trash", 14)} Remove
+            </button>
+            <div class="detail-foot-main">${primaryAction}</div>`;
+    }
+
+    function render() {
+        renderStats();
+        renderNextUp();
+        renderBoard();
+        renderActivity();
+        renderDepartmentLoad();
+
+        if (els.detailDialog.open) {
+            const patient = stateManager.getPatient(stateManager.getState().activePatientId);
+            if (patient) renderDetail(patient);
+            else els.detailDialog.close();
+        }
+    }
+
+    function dismissToast(toast) {
+        if (!toast.isConnected || toast.classList.contains("is-leaving")) return;
+        toast.classList.add("is-leaving");
+        toast.addEventListener("animationend", () => toast.remove(), { once: true });
+        window.setTimeout(() => toast.remove(), 240);
+    }
+
+    // TOPIC 01 — Objects & Arrays: one small notification object per message.
+    function showToast(message, tone = "default") {
+        while (els.toastRegion.children.length >= 3) {
+            els.toastRegion.firstElementChild.remove();
+        }
+
+        const toast = document.createElement("div");
+        toast.className = `toast${tone === "warning" ? " toast--warning" : ""}`;
+        toast.innerHTML = `
+            <span class="toast-icon" aria-hidden="true">${svgIcon(tone === "warning" ? "alert" : "check", 11)}</span>
+            <span class="toast-message">${escapeHTML(message)}</span>
+            <button class="toast-close" type="button" data-toast-close aria-label="Dismiss message">${svgIcon("close", 12)}</button>`;
+
+        els.toastRegion.appendChild(toast);
+        const timer = window.setTimeout(() => dismissToast(toast), 4200);
+        toast.addEventListener("click", (event) => {
+            if (!event.target.closest("[data-toast-close]")) return;
+            window.clearTimeout(timer);
+            dismissToast(toast);
+        });
+    }
+
+    function focusWasInDetail() {
+        return els.detailDialog.open && document.activeElement && els.detailDialog.contains(document.activeElement);
+    }
+
+    function refocusDetailPrimary() {
+        if (!els.detailDialog.open) return;
+        const primary = els.detailFooter.querySelector("[data-detail-primary]");
+        if (primary) primary.focus();
+    }
+
+    // TOPIC 08 — Singleton: detail view asks the State Manager for one record.
+    function openDetail(id) {
+        const patient = stateManager.getPatient(Number(id));
+        if (!patient) return;
+        stateManager.setActivePatient(patient.id);
+        renderDetail(patient);
+        els.detailScroll.scrollTop = 0;
+        if (!els.detailDialog.open) els.detailDialog.showModal();
+    }
+
+    // TOPIC 06 — Strategy Factory in use: the patient's billing class decides the amount.
+    function startConsultation(id) {
+        const fromDetail = focusWasInDetail();
+        const patient = stateManager.getPatient(Number(id));
+        if (!patient || patient.status !== "waiting") return;
+
+        stateManager.updatePatient(patient.id, {
+            status: "in-consult",
+            startedAt: new Date().toISOString()
+        });
+        logger.record("consult", `${patient.name} started consultation · ${patient.queueNo}`, "success");
+        if (!els.detailDialog.open) showToast(`${patient.queueNo} · ${patient.name} is now in consultation.`);
+        if (fromDetail) refocusDetailPrimary();
+    }
+
+    function completeVisit(id) {
+        const fromDetail = focusWasInDetail();
+        const patient = stateManager.getPatient(Number(id));
+        if (!patient || patient.status !== "in-consult") return;
+
+        stateManager.updatePatient(patient.id, {
+            status: "completed",
+            completedAt: new Date().toISOString()
+        });
+        logger.record("complete", `${patient.name}’s visit was completed · ${patient.queueNo}`, "success");
+        if (!els.detailDialog.open) showToast(`${patient.queueNo} · ${patient.name}’s visit is complete.`);
+        if (fromDetail) refocusDetailPrimary();
+    }
+
+    function collectPayment(id) {
+        const fromDetail = focusWasInDetail();
+        const patient = stateManager.getPatient(Number(id));
+        if (!patient || patient.status !== "completed" || patient.paymentStatus === "paid") return;
+
+        const amount = patient.billing.due;
+        stateManager.updatePatient(patient.id, {
+            paymentStatus: "paid",
+            paidAt: new Date().toISOString()
+        });
+        logger.record("payment", `${formatPeso(amount)} collected from ${patient.name} · ${patient.queueNo}`, "success");
+        if (!els.detailDialog.open) showToast(`${formatPeso(amount)} collected from ${patient.name}.`);
+        if (fromDetail) refocusDetailPrimary();
+    }
+
+    let pendingDeleteId = null;
+
+    function requestDelete(id) {
+        const patient = stateManager.getPatient(Number(id));
+        if (!patient) return;
+
+        pendingDeleteId = patient.id;
+        if (els.detailDialog.open) els.detailDialog.close();
+        els.confirmTitle.textContent = "Remove patient?";
+        els.confirmMessage.textContent = `${patient.name} (${patient.queueNo}) will be removed from today’s board. This can’t be undone.`;
+        els.confirmProceed.textContent = "Remove patient";
+        if (!els.confirmDialog.open) els.confirmDialog.showModal();
+    }
+
+    els.confirmProceed.addEventListener("click", () => {
+        const id = pendingDeleteId;
+        const patient = id ? stateManager.getPatient(id) : null;
+        els.confirmDialog.close();
+        pendingDeleteId = null;
+        if (!patient) return;
+
+        stateManager.removePatient(patient.id);
+        logger.record("remove", `${patient.name} was removed from the board · ${patient.queueNo}`, "danger");
+        showToast(`${patient.name} was removed from the board.`, "warning");
+    });
+
+    els.confirmCancel.addEventListener("click", () => els.confirmDialog.close());
+    els.confirmDialog.addEventListener("close", () => {
+        pendingDeleteId = null;
+    });
+
+    let feeTouched = false;
+
+    // TOPIC 07 — Factory with Dictionary in use: the intake selects and fee hints
+    // are populated from the department lookup table.
+    function hydrateFormOptions() {
+        const departmentNames = Object.keys(DEPARTMENTS);
+        els.patientDepartment.innerHTML = departmentNames
+            .map((name) => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`)
+            .join("");
+        els.deptFilter.innerHTML = [
+            '<option value="all">All departments</option>',
+            ...departmentNames.map((name) => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`)
+        ].join("");
+
+        els.patientBilling.innerHTML = Object.entries(billingStrategies)
+            .map(([key, strategy]) => `<option value="${key}">${escapeHTML(strategy.label)}</option>`)
+            .join("");
+
+        const typeLabels = Object.keys(patientTypeFactories).map((key) => {
+            const probe = patientTypeFactories[key]({});
+            return { key, label: probe.typeLabel };
+        });
+        els.typeFilter.innerHTML = [
+            '<option value="all">All patient types</option>',
+            ...typeLabels.map((type) => `<option value="${type.key}">${escapeHTML(type.label)}</option>`)
+        ].join("");
+    }
+
+    function currentPatientType() {
+        const selected = typeInputs.find((input) => input.checked);
+        return selected ? selected.value : "outpatient";
+    }
+
+    function clearFieldError(name) {
+        const field = els.intakeForm.elements[name];
+        if (field && field.classList) {
+            field.classList.remove("is-invalid");
+            field.removeAttribute("aria-invalid");
+        }
+        const error = els.intakeForm.querySelector(`[data-error-for="${name}"]`);
+        if (error) {
+            error.textContent = "";
+            error.classList.remove("is-visible");
+        }
+    }
+
+    function clearFormErrors() {
+        els.intakeForm.querySelectorAll(".is-invalid").forEach((field) => {
+            field.classList.remove("is-invalid");
+            field.removeAttribute("aria-invalid");
+        });
+        els.intakeForm.querySelectorAll(".field-error").forEach((error) => {
+            error.textContent = "";
+            error.classList.remove("is-visible");
+        });
+    }
+
+    // TOPIC 02 — Function & return value: validation returns an errors object.
+    function validateIntake() {
+        const errors = {};
+        const name = els.patientName.value.trim();
+        const ageRaw = els.patientAge.value.trim();
+        const age = Number(ageRaw);
+        const complaint = els.patientComplaint.value.trim();
+        const feeRaw = els.patientFee.value.trim();
+        const fee = Number(feeRaw);
+        const type = currentPatientType();
+
+        if (name.length < 2) errors.patientName = "Enter the patient’s full name.";
+        if (!ageRaw) errors.patientAge = "Enter an age.";
+        else if (!Number.isFinite(age) || age < 0 || age > 120) errors.patientAge = "Age must be between 0 and 120.";
+        if (complaint.length < 4) errors.patientComplaint = "Add a short reason for the visit.";
+        if (!feeRaw) errors.patientFee = "Enter a consultation fee.";
+        else if (!Number.isFinite(fee) || fee < 0) errors.patientFee = "Enter a valid consultation fee.";
+        else if (fee > 100000) errors.patientFee = "Keep the fee under ₱100,000.";
+        if ((type === "inpatient" || type === "emergency") && !els.patientRoom.value.trim()) {
+            errors.patientRoom = `Assign a room or bay for ${type} visits.`;
+        }
+
+        return errors;
+    }
+
+    function showFormErrors(errors) {
+        clearFormErrors();
+        Object.entries(errors).forEach(([name, message]) => {
+            const field = els.intakeForm.elements[name];
+            if (field && field.classList) {
+                field.classList.add("is-invalid");
+                field.setAttribute("aria-invalid", "true");
+            }
+            const error = els.intakeForm.querySelector(`[data-error-for="${name}"]`);
+            if (error) {
+                error.textContent = message;
+                error.classList.add("is-visible");
+            }
+        });
+        const firstInvalid = els.intakeForm.querySelector(".is-invalid");
+        if (firstInvalid) firstInvalid.focus();
+    }
+
+    // TOPIC 05 — Factory with Object Mapping in use:
+    // the chosen type decides whether a room is required.
+    function syncRoomRequirement() {
+        const type = currentPatientType();
+        const needsRoom = type === "inpatient" || type === "emergency";
+        els.roomRequiredMark.hidden = !needsRoom;
+        els.roomHint.textContent = needsRoom
+            ? "Required for inpatient and emergency visits."
+            : "Optional for outpatients.";
+        els.patientRoom.placeholder = needsRoom ? "e.g. C-204" : "e.g. A-12";
+        if (!needsRoom) clearFieldError("patientRoom");
+    }
+
+    // TOPIC 06 — Strategy Factory in use: live estimate as the fee or class changes.
+    function syncEstimate() {
+        const fee = Math.max(0, Number(els.patientFee.value) || 0);
+        const strategy = billingStrategies[els.patientBilling.value] || billingStrategies.selfPay;
+        const result = strategy.calculate(fee);
+        els.estimateAmount.textContent = formatPeso(result.due);
+        els.estimateNote.textContent = result.covered > 0
+            ? `${strategy.label} · covered ${formatPeso(result.covered)}`
+            : `${strategy.label} · full amount`;
+    }
+
+    function syncDepartmentFee(force = false) {
+        const name = els.patientDepartment.value || "General Medicine";
+        const meta = DEPARTMENTS[name] || DEPARTMENTS["General Medicine"];
+        els.feeHint.textContent = `Suggested for ${name}: ${formatPeso(meta.defaultFee)}. You can edit this.`;
+        if (force || !feeTouched) els.patientFee.value = String(meta.defaultFee);
+        syncEstimate();
+    }
+
+    function openIntake() {
+        if (els.intakeDialog.open) return;
+        els.intakeForm.reset();
+        clearFormErrors();
+        feeTouched = false;
+        els.patientDepartment.value = "General Medicine";
+        els.patientBilling.value = "selfPay";
+        syncDepartmentFee(true);
+        syncRoomRequirement();
+        syncEstimate();
+        els.intakeScroll.scrollTop = 0;
+        els.intakeDialog.showModal();
+        window.requestAnimationFrame(() => {
+            if (els.intakeDialog.open) els.patientName.focus();
+        });
+    }
+
+    function resetFilters() {
+        els.searchInput.value = "";
+        els.deptFilter.value = "all";
+        els.typeFilter.value = "all";
+        stateManager.clearFilters();
+    }
+
+    // TOPIC 04 — Factory with Configuration in use: the intake form returns one
+    // complete patient object, then the State Manager takes ownership of it.
+    function handleIntakeSubmit(event) {
+        event.preventDefault();
+        const errors = validateIntake();
+        if (Object.keys(errors).length) {
+            showFormErrors(errors);
+            return;
+        }
+
+        const type = currentPatientType();
+        const patient = createPatient({
+            name: els.patientName.value.trim(),
+            age: Number(els.patientAge.value),
+            department: els.patientDepartment.value,
+            type,
+            room: els.patientRoom.value.trim(),
+            complaint: els.patientComplaint.value.trim(),
+            baseFee: Number(els.patientFee.value),
+            billingType: els.patientBilling.value,
+            status: "waiting"
+        });
+
+        stateManager.addPatient(patient);
+        logger.record(
+            "check-in",
+            `${patient.name} checked in as ${patient.queueNo} · ${patient.department}`,
+            type === "emergency" ? "warning" : "default"
+        );
+        els.intakeDialog.close();
+        showToast(`${patient.queueNo} · ${patient.name} added to the waiting list.`);
+    }
+
+    function handleActionClick(event) {
+        const trigger = event.target.closest("[data-action]");
+        if (!trigger) return;
+
+        const action = trigger.dataset.action;
+        if (action === "close-detail") {
+            els.detailDialog.close();
+            return;
+        }
+
+        const id = Number(trigger.dataset.patientId);
+        if (!Number.isFinite(id)) return;
+
+        const handlers = {
+            open: openDetail,
+            start: startConsultation,
+            complete: completeVisit,
+            collect: collectPayment,
+            "delete-request": requestDelete
+        };
+        const handler = handlers[action];
+        if (handler) handler(id);
+    }
+
+    // TOPIC 11 — Anonymous Functions & Callbacks: shortcuts ignore form fields
+    // and only run when no dialog is covering the board.
+    function handleShortcut(event) {
+        const target = event.target;
+        const typing = target instanceof Element
+            && (target.matches("input, textarea, select") || target.isContentEditable);
+        if (typing || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (els.intakeDialog.open || els.detailDialog.open || els.confirmDialog.open) return;
+
+        if (event.key === "/") {
+            event.preventDefault();
+            els.searchInput.focus();
+            return;
+        }
+        if (event.key.toLowerCase() === "n") {
+            event.preventDefault();
+            openIntake();
+        }
+    }
+
+    // TOPIC 11 — Anonymous Functions & Callbacks:
+    // all listeners are wired here in one place for easy demo narration.
+    function bindEvents() {
+        els.openIntakeBtn.addEventListener("click", openIntake);
+
+        els.emptyAction.addEventListener("click", () => {
+            if (els.emptyAction.dataset.mode === "clear") resetFilters();
+            else openIntake();
+        });
+
+        closeIntakeButtons.forEach((button) => {
+            button.addEventListener("click", () => els.intakeDialog.close());
+        });
+        closeDetailButtons.forEach((button) => {
+            button.addEventListener("click", () => els.detailDialog.close());
+        });
+
+        [els.intakeDialog, els.detailDialog, els.confirmDialog].forEach((dialog) => {
+            dialog.addEventListener("click", (event) => {
+                if (event.target === dialog) dialog.close();
+            });
+        });
+
+        els.intakeForm.addEventListener("submit", handleIntakeSubmit);
+        els.intakeForm.addEventListener("input", (event) => {
+            const field = event.target;
+            if (!field.name) return;
+            clearFieldError(field.name);
+            if (field === els.patientFee) {
+                feeTouched = true;
+                syncEstimate();
+            }
+        });
+        els.patientDepartment.addEventListener("change", () => syncDepartmentFee(false));
+        els.patientBilling.addEventListener("change", syncEstimate);
+        typeInputs.forEach((input) => input.addEventListener("change", syncRoomRequirement));
+
+        els.searchInput.addEventListener("input", () => stateManager.setFilter("query", els.searchInput.value));
+        els.deptFilter.addEventListener("change", () => stateManager.setFilter("department", els.deptFilter.value));
+        els.typeFilter.addEventListener("change", () => stateManager.setFilter("type", els.typeFilter.value));
+        els.clearFilters.addEventListener("click", resetFilters);
+
+        document.addEventListener("click", handleActionClick);
+        document.addEventListener("keydown", handleShortcut);
+
+        els.intakeDialog.addEventListener("close", clearFormErrors);
+        els.detailDialog.addEventListener("close", () => stateManager.setActivePatient(null));
+    }
+
+    // TOPIC 12 — IIFE: one boot sequence wires options, seed data, listeners,
+    // subscriptions, the clock, and the console demo API in the right order.
+    (function initialize() {
+        hydrateFormOptions();
+        seedDemoData();
+        bindEvents();
+
+        stateManager.subscribe(render);
+        logger.subscribe(renderActivity);
+
+        updateClock();
+        render();
+
+        window.setInterval(() => {
+            updateClock();
+            renderStats();
+            renderNextUp();
+            refreshCardTimes();
+            refreshActivityTimes();
+        }, 60000);
+
+        // Console demo surface: try Aruga.state.getStats() or Aruga.addPatient({...}).
+        window.Aruga = Object.freeze({
+            get patients() {
+                return stateManager.getState().patients.map((patient) => ({
+                    ...patient,
+                    billing: { ...patient.billing }
+                }));
+            },
+            addPatient(config = {}) {
+                const patient = createPatient({ ...config, status: config.status || "waiting" });
+                stateManager.addPatient(patient);
+                logger.record(
+                    "check-in",
+                    `${patient.name} checked in as ${patient.queueNo} · ${patient.department}`,
+                    patient.type === "emergency" ? "warning" : "default"
+                );
+                return patient;
+            },
+            start: startConsultation,
+            complete: completeVisit,
+            collect: collectPayment,
+            remove(id) {
+                const patient = stateManager.getPatient(Number(id));
+                if (!patient) return null;
+                stateManager.removePatient(patient.id);
+                logger.record("remove", `${patient.name} was removed from the board · ${patient.queueNo}`, "danger");
+                return patient;
+            },
+            render,
+            state: stateManager,
+            logger,
+            session,
+            singletons: { Logger, StateManager, Session },
+            createPatient,
+            factories: {
+                patientTypes: patientTypeFactories,
+                billing: billingStrategies,
+                departments: DEPARTMENTS
+            }
+        });
+    })();
+})();
+    </script>
+</body>
+</html>
